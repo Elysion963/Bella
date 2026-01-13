@@ -1,0 +1,109 @@
+Ziele:
+- Das Programm soll allen Beteiligten (Einkauf, Verkauf, Dispo, Verkaufswerkstatt) einen Echtzeit-Überblick über den gesamten Prozess vom Einkauf bis zur Auslieferung bieten
+o Förderung der Transparenz und Informationen
+o Verbesserung der Kommunikation, Reduktion von Fehlern, Beschleunigung von internen Prozessen
+- Die Aufteilung der jetzigen Disposition in die drei Fachbereiche Verkaufsunterstützung (VU), Faktura (FK) und technische Abwicklung (TA) begründet die Notwendigkeit für eine neue Kommunikationslösung
+- Das ursprüngliche Auslieferungsblatt dient als Grundlage und wird zum interaktiven und digitalen Steuerungstool
+- Sehr einfache und intuitive Bedienung (--> Übersicht ähnlich zur bekannten ISPA Übersicht, Formular orientiert sich an Auslieferungsblatt, Dashboard ähnlich zu Audaris, wenig Verschachtelungen)
+- Ersatzlösung für den Abgang von A. Savski (Programm sollte bis Anfang Oktober mit Grundfunktionen starten)
+
+Einkauf Checkliste:
+- Das Fahrzeug wird so früh wie möglich angelegt und mit den wichtigsten technischen Daten gepflegt (entweder händisch durch CZ und W.Merk oder durch Datenimport)
+- Im Einkauf sind insbesondere Faktura und technische Abwicklung involviert
+o Faktura bucht Einkaufsrechnung, technische Abwicklung (M. Fleissner) setzt Fahrzeug in Verkaufswerkstatt instand
+o Die Ampel gibt Verkäufern und allen Beteiligten einen schnellen Überblick über den aktuellen Status (im Einkauf:  Fahrzeug gekauft --> Einkaufsrechnung --> Anlieferung --> Reparatur --> Verkaufsfertig --> Bestand)
+- In der Eingabemaske (oberer Bereich) werden die wichtigsten Fahrzeugdaten angegeben
+o Durch Überprüfung der VIN soll sichergestellt werden, dass eine 17-stellige Nummer eingegeben wird
+o Pflichtfelder: VIN, Modell, Antriebsart, Ankaufquelle, Fahrzeugherkunft, Einkaufdatum, Einkäufer, Marke, Fahrzeugart, Gutachten
+o Einkäufer-Feld kann bei neuen Aufträgen bereits mit aktuellem Username vorausgefüllt sein (z.B. Wolfgang Merk)
+o Im Datei-Upload kann z.B. ein vorhandenes Gutachten angefügt werden
+- Nach Anlegen des Fahrzeugs sind die Aufgaben von VU, FK & TA aktiv
+o VU: Fahrzeugbrief im Haus bestätigen
+o FK: Einkaufsrechnung verbuchen, Fahrzeug bezahlt
+o TA: Fahrzeug angeliefert, Fahrzeug instandgesetzt, Durchgeführte Arbeiten (Dynamische Dropdown-Liste mit Arbeiten), Fahrzeug zur Aufbereitung freigegeben, Verkaufsfertig Button
+- Einkauf soll das gleiche Design wie die Verkaufscheckliste haben (--> Im Entwurf derzeit nicht)
+Verkauf Checkliste:
+- Verkäufer füllt die Maske (enthält Angaben zu Fahrzeug und Kunden) nach Unterschrift des Kaufvertrags aus und schickt diese zur Genehmigung an den Verkaufsleiter
+o Je nach Eintragungen in der oberen Maske ändern sich Aufgaben in der Checkliste --> Siehe Bereich Interaktives Formular!
+o Der Verkäufer wählt aus den vorhandenen Fahrzeugen aus, sodass Fahrzeugdaten automatisch übernommen werden (VIN, Modell, HU, Marke, etc.) --> Reduziert Fehler
+o Pflichtfelder: VIN, Modell, Marke, Art, Durchzuführende Arbeiten (entweder Auswahl der Arbeit oder „keine Arbeiten“ auswählen), Kundenname, Kundentyp, Kundenstandort, geplante Auslieferung, Verkäufer, Finanzierung, Zahlungsart, Inzahlungnahme, Zulassung --> Kann nur vollständig ausgefüllt an VL geschickt werden
+o Eintragungen der Verkäufer sollen im Nachhinein nicht mehr änderbar sein (Ausgenommen Auslieferdatum, Standplatz)
+o Änderungen (Zusätzliche Arbeiten, Reklamationen, etc.) im Nachhinein sollen nur durch einen Nachtrag möglich sein (--> Muss vom VL jedes Mal genehmigt werden)
+- Mit Genehmigung des Verkaufsleiters starten die Prozesse für Verkaufsunterstützung, Faktura und technische Abwicklung
+o Benachrichtigung über E-Mail oder Anzeige im Dashboard des Programms
+o Die Fachbereiche haken die Aufgaben der Checkliste ab und geben jeweils eine Freigabe zur Fahrzeugauslieferung (Fahrzeug darf erst von Verkäufer ausgeliefert werden, sobald alle Fachbereiche ihre Freigabe erteilt haben)
+o Felder für Kunden- und Auftragsnummern dienen der VU zur Organisation (keine Pflichtfelder)
+o Die Ampel gibt Verkäufern und allen Beteiligten einen schnellen Überblick über den aktuellen Status (im Verkauf:  Genehmigung Kaufvertrag --> Zahlungseingang --> Freigabe Verkaufsunterstützung --> Freigabe Faktura --> Freigabe technische Abwicklung --> Fahrzeugübergabe --> Abschluss (alle Aufgaben nach Fahrzeugauslieferung))
+Übersicht:
+- In der Übersicht werden alle laufenden Aufträge gesammelt angezeigt, sodass sich jeder ein schnelles Bild über Fahrzeuge auf dem Hof und laufende Verkäufe machen kann
+- Ansicht ist in Fahrzeugeinkauf und Fahrzeugverkauf geteilt
+o Informationen Einkauf: Leitzahl, Modell, Ankaufquelle, Standplatz, Prozessstatus
+o Informationen Verkauf: Leitzahl, Modell, Kunde, Verkäufer, Übergabedatum, Prozessstatus
+- Design orientiert sich an der ISPA Next Oberfläche (Mitarbeitern bekannt und nicht zu kompliziert)
+- Nach Abschluss (interne Verrechnung, follow-up, etc.) wird Auftrag archiviert, bleibt aber zugänglich
+Dashboard:
+- Das Dashboard bietet eine Übersicht zu offenen ToDos, Neuigkeiten und statistischen Kennzahlen
+o Je nach Fachbereich wird ein anderes Dashboard mit den spezifischen Aufgaben angezeigt
+o Der Verkaufsleiter sieht statistische Kennzahlen wie Verkäufe pro Woche, beste Verkäufer, Markenmix
+o Verkäufer sehen im Dashboard nur ihre relevanten Daten, Aufträge und Statistiken
+o In den Fachbereichen VU, FK & TA werden überwiegend offene Aufgaben, Neuigkeiten und der Kalender mit den Auslieferungsterminen dargestellt
+- Aus den Neuigkeiten / ToDos heraus sollen direkt die Aufträge geöffnet werden können
+- In der linken Spalte befinden sich abteilungsrelevante Gesamtzahlen und der nächste Übergabetermin
+- Zu Beginn soll der Kalender nur der Übersicht dienen --> Keine manuellen Eintragungen möglich
+Rollen:
+- Verkaufsleiter
+o Aufgaben: Genehmigt Kaufverträge
+- Verkäufer
+o Aufgaben: Füllt Maske aus und versendet diese an den VL, bestätigt realisierte Auslieferung des Fzg.
+o Berechtigung: Nur Ausfüllen der Maske
+- Verkaufsunterstützung
+o Aufgaben: Arbeitet Checkboxen ab (Zulassung, Finanzierung beantragen, Gelangensbestätigung)
+o Fast ausschließlich Aufgaben im Verkauf
+o Berechtigung: Nur Bearbeitung der Checklisten
+- Faktura
+o Aufgaben: Bucht Einkaufsrechnung, verschickt Bezahl.de, überwacht Zahlungseingang, stellt Fahrzeug- und Zulassungsrechnung, MwSt. Rückerstattung, überwacht ZE bei Finanzierung, interne Abrechnung
+o Berechtigung: Nur Bearbeitung der Checklisten
+- Technische Abwicklung
+o Aufgaben: Nimmt eingekauftes Fahrzeug an, Instandsetzung des Fzg., Freigabe zum Verkauf, Prüfung auf TA, Planen HU/AU, Connected Drive ändern
+o Fokus liegt im Fahrzeugeinkauf
+o Berechtigung: Nur Bearbeitung der Checklisten
+- Einkauf
+o Aufgaben: Legt Fahrzeug an (händisch oder über Datenimport)
+
+Benachrichtigungen:
+- Verkaufsleiter:
+o Neuer Kaufvertrag zur Genehmigung
+- Verkäufer:
+o Kaufvertrag wurde genehmigt
+o Fahrzeug ist auslieferbereit
+o Neues Fahrzeug verkaufsbereit
+- Verkaufsunterstützung:
+o Kaufvertrag genehmigt --> Prozess gestartet
+o Zahlungseingang erfolgt --> Zulassung etc. kann beginnen
+o Fahrzeug ausgeliefert --> Aufgaben nach Auslieferung starten
+- Faktura:
+o Kaufvertrag genehmigt --> Prozess gestartet
+o Fahrzeug ausgeliefert --> Aufgaben nach Auslieferung starten
+- Technische Abwicklung:
+o Fahrzeug eingekauft
+o Kaufvertrag genehmigt --> Prozess gestartet
+o Zahlungseingang erfolgt
+Interaktives Formular / Checklisten:
+- Das Formular verändert sich mit Ausfüllen der Informationen zu Fahrzeug und Kunden in der Maske
+- Nur die obere Maske zur Eingabe von Fahrzeug & Kundendaten soll manuell abgespeichert werden; die Checkboxen sollen automatisch bei Ankreuzen bereits synchronisiert werden
+Wenn Angabe in Maske getätigt wird……dann verändert sich folgendes FeldMarke = BMW / MINI„ConnectedDrive ändern“ einblenden - TAFahrzeugart = NeuwagenGebrauchtwagen-Arbeiten verschwinden
+„Auslieferungsmeldung an Hersteller“ einblenden – VUMarke = BMW / MINI && Fahrzeugart = Neuwagen„Vermittlungsprovision abgewickelt“ einblenden - VUMarke = ORA / WEY / MAXUS && Fahrzeugart = Neuwagen„Prämien einreichen“ einblenden – VUKundenstandort = EU-Ausland„Gelangenheitsbescheinigung erhalten“ einblenden - VU
+„MwSt. Rückerstattung“ einblenden - FKFinanzierung / Leasing (BMW-Bank, Santander, Alphabet) ausgewählt„Finanzierung beantragt“ einblenden - VU
+„Finanzierung einreichen“ (nach Auslieferung) einblenden - VU
+„Finanzierungszahlung erhalten“ (nach Auslieferung) einblenden - FKZahlungsart = Bezahl.de„Bezahl.de gesendet“ einblenden - FKInzahlungnahme = ja„Inzahlungnahme verbuchen“ einblenden - FKZulassung = durch D+Z„Zulassung beantragt“ einblenden – VU
+„Zulassungsdokumente eingegangen“ einblenden - VU
+„Zahlungseingang Zulassung erhalten“ einblenden - FKZulassung = durch Kunden„Zulassungsdokumente an Kunden versendet“ einblenden - VUFahrzeugübergabe erfolgtErst dann sind die Aufgaben nach Fahrzeugübergabe freigegeben / entsperrt
+
+
+
+Ampelsystem und Prozessstatus:
+- Vor Kaufvertrag (Fahrzeugeinkauf)
+ Maske [0]Einkaufsrechnung [1]Anlieferung [2]Reparatur [3]Verkaufsfertig [4]Bestand [5]0 (weiß)Nichts ausgefülltNoch kein Fzg gekauftNoch kein Fzg. gekauftNoch kein Fzg. gekauftNoch kein Fzg. gekauftNoch kein Fzg gekauft1 (rot)-Rechnung nicht eingegangenFahrzeug noch nicht angeliefertFahrzeug noch nicht repariertFahrzeug noch nicht im VerkaufFahrzeug noch nicht an Kunden ausgeliefert, Fahrzeug steht auf dem Hof2 (gelb)Begonnen auszufüllen, unvollständig -Reparatur im LaufenFahrzeug im Verkauf --> Kaufvertrag noch nicht genehmigt 3 (grün)Fahrzeug gekauft und angelegtRechnung bezahltFahrzeug angeliefertReparatur abgeschlossenKaufvertrag genehmigtFahrzeug an Kunden ausgeliefertAmpelNeinJaJaJaJaJa
+- Nach Kaufvertrag (Fahrzeugverkauf)
+ Maske [0]Kaufvertrag genehmigt [1]Zahlung [2]Verkaufsunterstützung [3]Faktura [4]Technische Abwicklung [5]Fahrzeugübergabe [6]Abschluss [7]Storniert [8]0 (weiß)Nichts ausgefülltNoch keine AnfrageProzess nicht gestartetProzess nicht gestartetProzess nicht gestartetProzess nicht gestartetProzess noch nicht gestartetFahrzeug noch nicht übergebenNicht storniert1 (rot)-Kaufvertrag AblehnungKaufvertrag genehmigt, 
+aber keine ZahlungNoch keine Aufgabe durchgeführtNoch keine Aufgabe durchgeführtNoch keine Aufgabe durchgeführtFahrzeug nicht auslieferbereit und nicht übergeben Storniert2 (gelb)Begonnen auszufüllen, unvollständigKaufvertrag Anfrage-Aufgaben begonnen zu erledigenAufgaben begonnen zu erledigenAufgaben begonnen zu erledigenFahrzeug auslieferbereit, aber noch nicht übergebenAbschluss wird bearbeitet 3 (grün)An Verkaufsleiter versendetKaufvertrag genehmigtZahlungseingang erfolgtFahrzeug auslieferbereitFahrzeug auslieferbereitFahrzeug auslieferbereitFahrzeug übergebenAuftrag komplett abgeschlossenAufgaben zur Stornierung abgeschlossenAmpelNeinJaJaJaJaJaJaJaNein

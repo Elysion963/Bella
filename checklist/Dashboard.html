@@ -1,0 +1,2160 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dashboard Verkaufsabwicklung</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <meta name='robots' content='noindex, nofollow' />
+
+  <style>
+
+
+
+
+
+    /* Ganz außen, umschließt die gesamte Seite, Stellt sicher, dass die Seite die volle Höhe des Browserfensters nutzt und Inhalte vertikal angeordnet sind */
+    html, body {
+      height: 100%;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+    }
+
+      /* Zwischen Header und Footer, Hauptbereich der Seite, horizontal aufgeteilt in linkes Dashboard (#dashboard) und rechten Inhaltsbereich (#content-area)*/
+      #main-content {
+        flex: 1;
+        display: flex;
+        flex-direction: row;
+      }
+
+      /* Drexl + Ziegler Beschriftung am Ende der Seite */
+      
+      footer {
+        background-color: white;
+        width: 100%;
+        color: darkgray;
+        padding: 5px;
+        display: flex; 
+        text-align: center;
+        align-items: center;
+        justify-content: center;
+      }
+
+
+
+      /* Linke Spalte, Zeigt Kennzahlen wie „Laufende Aufträge“, „Freizugebende Verträge“ usw. als Karten an. Mit Abstand (gap) */
+    #dashboard {
+      width: 20%;
+      min-width: 250px;
+      height: 100%; /* nicht nochmal calc */
+      padding: 20px;
+      background-color: #f8f9fa;
+      border-right: 1px solid #dee2e6;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+
+    /* Einzelne Karte im Dashboard. */
+    .dashboard-card {
+      background-color: white;
+      border: 1px solid #dee2e6;
+      height: 100%; /* oder z.B. flex-grow verwenden */
+      border-radius: 8px;
+      padding: 8px 15px 15px 15px;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+
+
+    
+
+    .dashboard-card h6 {
+      all: unset;
+      display: block;
+      font-size: 1.2em;
+      font-weight: bold;
+      margin: 0 0 0.3em 0;
+    }
+    
+
+    /* Drexl + Ziegler Beschriftung am Ende der Seite */
+    .dashboard-value {
+      font-size: 2.5rem;
+      font-weight: bold;
+      margin: 0;
+    }
+
+    .dashboard-label {
+      font-size: 1.1rem;
+      color: #555;
+      margin: 0;
+    }
+
+
+
+    /* Rechte Spalte im #main-content. */
+   
+    #content-area {
+      flex: 1;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      height: 100%; /* Wichtig: volle Höhe */
+    }
+
+
+
+   
+    /* : Teilt den Inhalt in drei gleich hohe Zeilen auf. Jede Zeile enthält eine oder mehrere .dashboard-card-Elemente. Liegt in content-area */
+    
+    #content-grid {
+      flex: 1; /* Nutzt den verfügbaren Platz im content-area */
+      display: grid;
+      grid-template-rows: 1fr 1fr 1fr; /* Drei gleich hohe Zeilen */
+      gap: 20px;
+      height: 50%;
+    }
+
+
+
+    /*Eine Zeile im #content-grid. */
+      
+    .row {
+      display: flex;
+      gap: 20px;
+      height: 300px; /* Höhe wird vom Grid gesteuert */
+    }
+
+
+
+    
+  .row > .dashboard-card {
+    flex: 1;
+  }
+
+
+    
+  
+
+#markenBarChart {
+  width: 100% !important;
+  height: 100% !important;
+  max-height: 100%; /* optional */
+}
+
+
+canvas#zulassungsChart {
+  width: 100% !important;
+  height: 85% !important;
+  max-height: 85%; /* passt sich dem Container an */
+}
+
+canvas#neuwagenChart {
+  width: 100% !important;
+  height: 85% !important;
+  max-height: 85%; /* passt sich dem Container an */
+}
+
+
+canvas#finanzierungsChart {
+  width: 100% !important;
+  height: 85% !important;
+  max-height: 85%; /* passt sich dem Container an */
+}
+
+canvas#topModelleCanvas {
+  width: 100% !important;
+  height: 90% !important;
+  max-height: 90%; /* passt sich dem Container an */
+}
+
+canvas#topVerkaufer {
+  width: 100% !important;
+  height: 90% !important;
+  max-height: 90%; /* passt sich dem Container an */
+}
+
+canvas#verkaufsVerlaufCanvas {
+  width: 100% !important;
+  height: 90% !important;
+  max-height: 90%; /* passt sich dem Container an */
+}
+
+
+
+.dashboard-card.card-mit-kreisdiagramm {
+  display: flex;
+  flex-direction: row;
+  align-items: stretch; /* volle Höhe */
+  gap: 10px;
+}
+
+/* Linker Bereich mit Überschrift */
+.card-mit-kreisdiagramm .textbereich {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: flex-start;
+  justify-content: flex-start;
+  padding-top: 10px;
+}
+
+/* Rechter Bereich mit Diagramm */
+.card-mit-kreisdiagramm canvas {
+  flex: 1;
+  height: 100% !important;
+  width: 100% !important;
+  max-height: 100%;
+}
+
+
+
+
+#listeOffeneVertraege {
+  border: 0px solid #ccc;       
+  padding: 10px;
+  margin-top: 10px;
+  height: 90%;
+  max-height: 100%;            
+  overflow-y: auto;               
+  background-color: transparent; 
+}
+
+
+
+#listeOffeneVertraege ul {
+  list-style: none;              /* keine Punkte */
+  padding: 0;
+  margin: 0;
+}
+
+#listeOffeneVertraege li {
+  padding: 8px 0;
+  border-bottom: 1px solid #eee; /* Trennlinie zwischen Einträgen */
+}
+
+#listeOffeneVertraege li:last-child {
+  border-bottom: none;           /* letzte Zeile ohne Linie */
+}
+
+
+.listeFeld {
+  border: 0px solid #ccc;       
+  padding: 10px;
+  margin-top: 10px;
+  height: 90%;
+  max-height: 100%;            
+  overflow-y: auto;               
+  background-color: transparent; 
+}
+
+.listeFeld ul {
+  list-style: none;              
+  padding: 0;
+  margin: 0;
+  width: 100%;
+  order: 2;
+}
+
+.listeFeld li {
+  padding: 8px 0;
+  border-bottom: 1px solid #eee; 
+}
+
+.listeFeld li:last-child {
+  border-bottom: none;           
+}
+
+
+
+
+
+
+.row.three-columns-50-25-25 > .dashboard-card:nth-child(1) {
+  flex-grow: 2;
+}
+
+.row.three-columns-50-25-25 > .dashboard-card:nth-child(2),
+.row.three-columns-50-25-25 > .dashboard-card:nth-child(3) {
+  flex-grow: 1;
+}
+
+
+
+.prozess-status-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  margin-top: 20px;
+}
+
+.status-card {
+  padding: 14px;
+  border-radius: 10px;
+  color: white;
+  text-align: center;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+  transition: transform 0.2s ease;
+}
+
+.status-card:hover {
+  transform: scale(1.03);
+}
+
+/* Responsive Anpassung für kleinere Bildschirme */
+@media (max-width: 900px) {
+  .prozess-status-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 600px) {
+  .prozess-status-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+
+
+/* Container für den Kalender im Prozess-Status-Feld */
+#prozessStatusGrid {
+  max-height: 250px;              /* Begrenzte Höhe */
+  overflow-y: auto;               /* Scrollbar bei Überlauf */
+  padding-right: 5px;             /* Abstand zur Scrollbar */
+  box-sizing: border-box;
+}
+
+/* Kalender-Hauptcontainer */
+.kalender-container {
+  font-family: Arial, sans-serif;
+  padding: 0px;
+  width: 100%;
+  box-sizing: border-box;
+  max-height: 100%;               /* passt sich dem Elterncontainer an */
+  overflow-y: auto;
+}
+
+/* Kopfzeile mit Monatsnavigation */
+.kalender-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+}
+
+/* Navigation Buttons */
+.kalender-nav button {
+  background-color: #2a7ae2;
+  color: white;
+  border: none;
+  padding: 4px 8px;
+  font-size: 12px;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.kalender-nav button:hover {
+  background-color: #1e5bbf;
+}
+
+/* Kalender-Grid mit Wochentagen und Tagen */
+.kalender-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 4px;
+  text-align: center;
+  width: 100%;
+}
+
+/* Einzelne Tageszellen */
+.kalender-grid div {
+  border: 1px solid #ccc;
+  padding: 4px;
+  font-size: 11px;
+  min-height: 50px;
+  background-color: #f9f9f9;
+  transition: background-color 0.2s ease;
+  overflow: hidden;
+}
+
+/* Hover-Effekt für Zellen */
+.kalender-grid div:hover {
+  background-color: #e0f0ff;
+}
+
+/* Wochentags-Zellen */
+.kalender-grid .header {
+  font-weight: bold;
+  background-color: #dbe9f4;
+}
+
+/* Termintext (Kundenname) */
+.termin {
+  color: #2a7ae2;
+  font-size: 10px;
+  margin-top: 2px;
+  display: block;
+  word-break: break-word;
+}
+
+/* Responsive Anpassung für kleine Bildschirme */
+@media (max-width: 600px) {
+  #prozessStatusGrid {
+    max-height: 300px;
+  }
+
+  .kalender-grid div {
+    min-height: 40px;
+    font-size: 10px;
+  }
+
+  .kalender-nav button {
+    padding: 3px 6px;
+    font-size: 11px;
+  }
+}
+
+
+
+
+
+
+
+
+
+
+  </style>
+</head>
+<body>
+  <div style="display: flex; justify-content: space-between; align-items: center;">
+    <h1 style="margin: 0; margin-left: 10px; margin-top: 10px;" id = "dashboardHeader">Dashboard</h1>
+    <img src="DZ-Logo-75Jahre-schwarz.png" alt="Beschreibung" style="height: auto; max-height: 80px; margin-top: 10px; margin-right: 10px;">
+  </div>
+
+  <div style="margin-top: 10px; margin-bottom: -10px; display: flex; justify-content: flex-start; gap: 10px;">
+    <button style = "margin-left: 10px;" onclick="zurückZurÜbersicht ()">Zurück zur Übersicht</button>
+    <button onclick="">Aktualisieren</button>
+  </div>
+
+  <hr style="border: 1.5px solid rgb(84, 128, 148); margin: 20px 0;">
+
+  <div id="main-content">
+  <!-- Linkes Dashboard -->
+  <div id="dashboard">
+    <div class="dashboard-card">
+      <p class="dashboard-value" id="anzahlAuftraege">0</p>
+      <h5 class="dashboard-label" style = "margin-top: 15px">Laufende Aufträge</h5>
+    </div>
+    <div class="dashboard-card">
+      <p class="dashboard-value" id="freizugebendeVertraege">–</p>
+      <h5 class="dashboard-label" id ="freizugebendeVertraegeLabel" style = "margin-top: 15px">Freizugebende Kaufverträge</h5>
+    </div>
+    <div class="dashboard-card">
+      <p class="dashboard-value" id="auslieferbereit">–</p>
+      <h5 class="dashboard-label" id = "auslieferbereitLabel" style = "margin-top: 15px">Auslieferbereite Fahrzeuge</h5>
+    </div>
+    <div class="dashboard-card">
+      <p class="dashboard-value" id="naechsterTermin">–</p>
+      <h5 class="dashboard-label" style = "margin-top: 15px">Nächster Übergabetermin</h5>
+    </div>
+    <div class="dashboard-card">
+      <p class="dashboard-value" id="aktiveVerkaeufer">–</p>
+      <h5 id = "aktiveVerkaeuferLabel" class="dashboard-label" style = "margin-top: 15px">Aktive Verkäufer</h5>
+    </div>
+  </div>
+
+
+    <!-- Hauptinhalt -->
+    <div id="content-area">
+      <div id="content-grid">
+        <!-- Erste Zeile: zwei gleich breite Felder -->
+        <div class="row">
+          <div class="dashboard-card">
+            <h6 id = "toDoUebersicht">Zu genehmigende Kaufverträge</h6>
+            <div id="listeOffeneVertraege"></div>
+          </div>
+
+
+          <div id ="prozessStatusContainer" class="dashboard-card">
+            <h6 id = "verlaufChartLabel">Verkäufe pro Woche (letztes Jahr)</h6>
+            <div id="prozessStatusGrid" class="prozess-status-grid">
+
+
+
+
+              <!--
+          <div class="status-card" style="background-color: #f44336;">
+            <h5>Zahlungseingang</h5>
+            <p>7 Fahrzeuge</p>
+          </div>
+          <div class="status-card" style="background-color: #9C27B0;">
+            <h5>Verkaufsunterstützung</h5>
+            <p>2 Fahrzeuge</p>
+          </div>
+          <div class="status-card" style="background-color: #FF9800;">
+            <h5>Faktura</h5>
+            <p>5 Fahrzeuge</p>
+          </div>
+          <div class="status-card" style="background-color: #4CAF50;">
+            <h5>Technische Abwicklung</h5>
+            <p>3 Fahrzeuge</p>
+          </div>
+          <div class="status-card" style="background-color: #2196F3;">
+            <h5>Auslieferbereit</h5>
+            <p>2 Fahrzeuge</p>
+          </div>
+          -->
+        </div>
+
+
+  <canvas id="verkaufsVerlaufCanvas" ></canvas>
+          </div>
+        </div>
+
+        <!-- Zweite Zeile: 70% / 30% -->
+          <div class="row three-columns-70-15-15">
+            
+
+
+            <div class="dashboard-card">
+            <h6 id = kreisdiagrammLabel>Marken</h6>
+            <div id="listeFeld3" class="listeFeld" style="display: none;">
+              </div>
+              <canvas id="markenKreisDiagramm"></canvas>
+          </div>
+
+
+            <div class="dashboard-card">
+              <h6 id = "neuwagenChartLabel">Neuwagenrate</h6>
+              <div id="listeFeld4" class="listeFeld" style="display: none;">
+              </div>
+              <canvas id="neuwagenChart"></canvas>
+            </div>
+            <div class="dashboard-card">
+              <h6 id = zulassungChartLabel>Zulassungsrate</h6>
+              <div id="listeFeld5" class="listeFeld" style="display: none;">
+              </div>
+              <canvas id="zulassungsChart"></canvas>
+            </div>
+          </div>
+
+        <!-- Dritte Zeile: drei gleich breite Felder -->
+        <div class="row">
+          <div class="dashboard-card">
+            <h6 id = finanzierungLabel>Finanzierungsrate</h6>
+            <div id="listeFeld7" class="listeFeld" style="display: none;">
+              </div>
+              <canvas id="finanzierungsChart"></canvas>
+          </div>
+          <div class="dashboard-card">
+            <h6 id = "topModelleLabel">Top 3 Modelle</h6>
+            <div id="listeFeld8" class="listeFeld" style="display: none;">
+              </div>
+            <canvas id="topModelleCanvas" ></canvas>
+          </div>
+          <div class="dashboard-card">
+            <h6 id="topVerkaueferLabel">Top 3 Verkäufer</h6>
+            <div id="listeFeld9" class="listeFeld" style="display: none;">
+              </div>
+            <canvas id="topVerkaufer" ></canvas>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <hr style="border: 1.5px solid rgb(84, 128, 148); margin: 20px 0;">
+
+  <script>
+    function öffneDashboard() {
+
+      const daten = JSON.parse(localStorage.getItem('auftraege')) || [];
+
+      const gespeicherterUser = JSON.parse(localStorage.getItem("aktuellerUser"));
+      const userID = gespeicherterUser?.userID;
+
+      let aktuelleRolle = findeRolle(userID);
+
+      // Überschrift ändern
+      if (aktuelleRolle === "verkaufsleiter") {
+
+        document.getElementById("dashboardHeader").textContent = "Dashboard Verkaufsleiter";
+        
+      } else if (aktuelleRolle === "verkaeufer") {
+
+        document.getElementById("dashboardHeader").textContent = "Dashboard Verkäufer";
+        
+      } else if (aktuelleRolle === "verkaufsunterstuetzung") {
+
+        document.getElementById("dashboardHeader").textContent = "Dashboard Verkaufsunterstützung";
+        
+      } else if (aktuelleRolle === "faktura") {
+
+        document.getElementById("dashboardHeader").textContent = "Dashboard Faktura";
+
+      } else if (aktuelleRolle === "techAbwicklung") {
+
+        document.getElementById("dashboardHeader").textContent = "Dashboard Technische Abwicklung";
+
+      }
+      
+      // Anzahl Aufträge
+      if (aktuelleRolle === "verkaufsleiter") {
+        anzahlAuftraege(daten, true, "");
+      }
+      else if (aktuelleRolle === "verkaeufer") {
+        anzahlAuftraege(daten, false, "Verkäufer F");
+      } else if (aktuelleRolle === "faktura") {
+        anzahlAuftraege(daten, true, "");
+      }
+      else {
+        anzahlAuftraege(daten, true, "");
+      }
+      
+      
+
+      // Wichtige Mitteilung
+      switch (aktuelleRolle) {
+        case "verkaufsleiter":
+          zaehleFreizugebendeVertaege(daten);
+          break;
+
+        case "verkaeufer":
+          document.getElementById("freizugebendeVertraege").textContent = "3";
+          document.getElementById("freizugebendeVertraegeLabel").textContent = "Freigegebene Kaufverträge";
+          break;
+
+        case "verkaufsunterstuetzung":
+          document.getElementById("freizugebendeVertraege").textContent = "6";
+          document.getElementById("freizugebendeVertraegeLabel").textContent = "Zulassungen zu beantragen";
+          break;
+
+        case "faktura":
+          document.getElementById("freizugebendeVertraege").textContent = "5";
+          document.getElementById("freizugebendeVertraegeLabel").textContent = "Ausstehende Zahlungen";
+          break;
+
+        case "techAbwicklung":
+          document.getElementById("freizugebendeVertraege").textContent = "35";
+          document.getElementById("freizugebendeVertraegeLabel").textContent = "Fahrzeuge im Bestand";
+          break;
+
+        default:
+          // Optional: Fallback für unbekannte Rollen
+          document.getElementById("freizugebendeVertraegeLabel").textContent = "Keine Mitteilung verfügbar";
+          break;
+      }
+
+
+      updateTextColor("freizugebendeVertraege");
+
+
+      // Anzahl auslieferbereite Fahrzeuge
+      switch (aktuelleRolle) {
+        case "verkaufsleiter":
+          anzahlAuslieferbereiteFahrzeuge(daten, true, "");
+          break;
+
+        case "verkaeufer":
+          anzahlAuslieferbereiteFahrzeuge(daten, false, "Verkäufer F");
+          break;
+
+        case "verkaufsunterstuetzung":
+          anzahlAuslieferbereiteFahrzeuge(daten, true, "");
+          break;
+
+        case "faktura":
+          anzahlAuslieferbereiteFahrzeuge(daten, true, "");
+          break;
+
+        case "techAbwicklung":
+          anzahlAuslieferbereiteFahrzeuge(daten, true, "");
+          
+          document.getElementById("auslieferbereitLabel").textContent = "Verkaufsfertige Fahrzeuge";
+          break;
+
+        default:
+          anzahlAuslieferbereiteFahrzeuge(daten, true, "");
+          break;
+      }
+
+
+
+
+      // Nächsten Übergabetermin berechnen
+      if (aktuelleRolle === "verkaeufer") {
+        naechsterUebergabetermin(daten, false, "Verkäufer F");
+      } else {
+        naechsterUebergabetermin(daten, true, "");
+      }
+
+      /*
+      // Verkäufer zählen
+      const verkaeuferSet = new Set(
+        daten
+          .map(e => e.verkaufer?.trim().toLowerCase())
+          .filter(name => !!name) // entfernt leere oder undefinierte Einträge
+      );
+      document.getElementById('aktiveVerkaeufer').textContent = verkaeuferSet.size || '–';
+
+      */
+
+      switch (aktuelleRolle) {
+        case "verkaufsleiter":
+
+          document.getElementById("aktiveVerkaeufer").textContent = "32";
+          document.getElementById("aktiveVerkaeuferLabel").textContent = "Verkaufsfertige Fahrzeuge";
+
+          break;
+
+        case "verkaeufer":
+
+          document.getElementById("aktiveVerkaeufer").textContent = "32";
+          document.getElementById("aktiveVerkaeuferLabel").textContent = "Verkaufsfertige Fahrzeuge";
+
+          break;
+
+        case "verkaufsunterstuetzung":
+
+          break;
+
+        case "faktura":
+
+          document.getElementById("aktiveVerkaeufer").textContent = "15";
+          document.getElementById("aktiveVerkaeuferLabel").textContent = "Rechnungen zu stellen";
+
+          break;
+
+        case "techAbwicklung":
+
+          document.getElementById("aktiveVerkaeufer").textContent = "12 Tage / Fzg.";
+          document.getElementById("aktiveVerkaeuferLabel").textContent = "Durchlaufzeit";
+          break;
+
+        default:
+          
+          break;
+      }
+
+
+
+
+      // -------------------------------------------------------------------------------------
+      // --------------------------------- Hauptbereich des Dashboards ------------------------
+      // --------------------------------------------------------------------------------------
+
+
+
+      // Obere reihe linkes Feld (Haupt To-Dos)
+      switch (aktuelleRolle) {
+        case "verkaufsleiter":
+          document.getElementById('toDoUebersicht').textContent = "Zu genehmigende Kaufverträge"
+          erstelleListeOffeneKaufverträge(offeneVertraege);
+          break;
+
+        case "verkaeufer":
+
+          document.getElementById('toDoUebersicht').textContent = "Fahrzeuge bereit zur Auslieferung"
+          erstelleErinnerungsListe(offeneVertraege, 'listeOffeneVertraege', formatKaufvertragEintrag);
+          break;
+
+        case "verkaufsunterstuetzung":
+
+          document.getElementById('toDoUebersicht').textContent = "Neuigkeiten"
+          erstelleErinnerungsListe(neuigkeiten, 'listeOffeneVertraege', formatNeuigkeiten);
+          break;
+
+        case "faktura":
+
+          document.getElementById('toDoUebersicht').textContent = "Neuigkeiten"
+          erstelleErinnerungsListe(neuigkeiten, 'listeOffeneVertraege', formatNeuigkeiten);
+
+          break;
+
+        case "techAbwicklung":
+
+          document.getElementById('toDoUebersicht').textContent = "Neuigkeiten"
+          erstelleErinnerungsListe(neuigkeiten, 'listeOffeneVertraege', formatNeuigkeiten);
+          //document.getElementById('toDoUebersicht').textContent = "Fahrzeuge instandsetzen"
+
+          break;
+
+        default:
+          
+          break;
+      }
+
+
+
+
+
+      // Obere Reihe rechtes Feld
+      switch (aktuelleRolle) {
+        case "verkaufsleiter":
+
+          document.getElementById("prozessStatusGrid").remove();
+  
+          erstelleVerkaufsverlaufChart();
+          break;
+
+        case "verkaeufer":
+
+          //document.getElementById("prozessStatusGrid").remove();
+          //erstelleVerkaufsverlaufChart();
+
+          document.getElementById("verlaufChartLabel").textContent = "";
+
+          document.getElementById('verkaufsVerlaufCanvas').remove();
+
+          generateKalender();
+          break;
+
+        case "verkaufsunterstuetzung":
+
+          document.getElementById("verlaufChartLabel").textContent = "";
+
+          document.getElementById('verkaufsVerlaufCanvas').remove();
+
+          generateKalender();
+          break;
+
+        case "faktura":
+
+          document.getElementById("verlaufChartLabel").textContent = "";
+
+          document.getElementById('verkaufsVerlaufCanvas').remove();
+
+          generateKalender();
+          break;
+
+        case "techAbwicklung":
+
+          document.getElementById("verlaufChartLabel").textContent = "";
+
+          document.getElementById('verkaufsVerlaufCanvas').remove();
+
+          generateKalender();
+          break;
+
+        default:
+          
+          break;
+      }
+
+
+
+
+
+
+
+      
+      let bestMarken;
+    
+      // Mittlere Reihe linkes Feld
+      switch (aktuelleRolle) {
+        case "verkaufsleiter":
+          // Kreisdiagramm mit Anteil der jeweiligen Marke erstellen
+          bestMarken = berechneTopMarken(daten, true, "");
+          erstelleMarkenKreisdiagramm(bestMarken);
+          break;
+
+        case "verkaeufer":
+          // Kreisdiagramm mit Anteil der jeweiligen Marke erstellen
+          bestMarken = berechneTopMarken(daten, false, "Verkäufer F");
+          erstelleMarkenKreisdiagramm(bestMarken);
+          break;
+
+        case "verkaufsunterstuetzung":
+          document.getElementById("kreisdiagrammLabel").textContent = "Zulassungen beantragen";
+
+          document.getElementById("markenKreisDiagramm").remove();
+
+          document.getElementById("listeFeld3").style.display = "block";
+
+          erstelleErinnerungsListe(zulassungen, 'listeFeld3', formatNeuigkeitenOhneKunde);
+
+          break;
+
+        case "faktura":
+          document.getElementById("kreisdiagrammLabel").textContent = "Zahlungseingänge überwachen";
+
+          const canvas = document.getElementById("markenKreisDiagramm");
+          canvas.remove();
+
+          document.getElementById("listeFeld3").style.display = "block";
+
+          erstelleErinnerungsListe(zahlungseingaenge, 'listeFeld3', formatNeuigkeitenOhneKunde);
+
+          break;
+
+        case "techAbwicklung":
+          document.getElementById("kreisdiagrammLabel").textContent = "Bestand";
+
+          const bestand = {
+            topMarken: ['In Anlieferung', 'Nicht instandgesetzt', 'Instandgesetzt'],
+            topWerte: [10, 10, 25]
+          };
+
+
+          erstelleMarkenKreisdiagramm(bestand);
+          break;
+
+        default:
+          
+          break;
+      }
+
+
+
+
+      let neuwagenWerte;
+
+      // Mittlere Reihe mittleres Feld
+      switch (aktuelleRolle) {
+        case "verkaufsleiter":
+          // Balkendiagramm mit Anteil Neuwagen zu Gebrauchtwagen
+          neuwagenWerte = neuwagenDaten(daten, true, "");
+           erstelleNeuwagenChart(neuwagenWerte);
+          break;
+
+        case "verkaeufer":
+          // Balkendiagramm mit Anteil Neuwagen zu Gebrauchtwagen
+          neuwagenWerte = neuwagenDaten(daten, false, "Verkäufer F");
+          erstelleNeuwagenChart(neuwagenWerte);
+          break;
+
+        case "verkaufsunterstuetzung":
+          document.getElementById("neuwagenChartLabel").textContent = "Finanzierung beantragen und verschicken";
+
+          document.getElementById("neuwagenChart").remove();
+
+          document.getElementById("listeFeld4").style.display = "block";
+
+          erstelleErinnerungsListe(finanzierungen, 'listeFeld4', formatNeuigkeiten);
+
+          break;
+
+        case "faktura":
+          document.getElementById("neuwagenChartLabel").textContent = "Bezahl.de verschicken";
+
+          document.getElementById("neuwagenChart").remove();
+
+          document.getElementById("listeFeld4").style.display = "block";
+
+          erstelleErinnerungsListe(bezahlde, 'listeFeld4', formatNeuigkeiten);
+          break;
+
+        case "techAbwicklung":
+
+          document.getElementById("neuwagenChartLabel").textContent = "Fahrzeuge instandsetzen";
+
+          document.getElementById("neuwagenChart").remove();
+
+          document.getElementById("listeFeld4").style.display = "block";
+
+          erstelleErinnerungsListe(offeneVertraege, 'listeFeld4', formatFahrzeuge);
+
+          break;
+
+        default:
+          
+          break;
+      }
+
+
+
+
+      // Mittlere Reihe rechtes Feld
+      switch (aktuelleRolle) {
+        case "verkaufsleiter":
+
+          // Balkendiagramm, das Zulassung durch den Kunden und durch D+Z visualisiert
+          let zulassungsWerteVL = zulassungsDaten(daten, true, "");
+          erstelleZulassungsChart(zulassungsWerteVL);
+          break;
+
+        case "verkaeufer":
+
+          // Balkendiagramm, das Zulassung durch den Kunden und durch D+Z visualisiert
+          let zulassungsWerteVK = zulassungsDaten(daten, false, "Verkäufer F");
+          erstelleZulassungsChart(zulassungsWerteVK);
+          break;
+
+        case "verkaufsunterstuetzung":
+          document.getElementById("zulassungChartLabel").textContent = "Benötigte Gelangensbestätigungen";
+
+          document.getElementById("zulassungsChart").remove();
+
+          document.getElementById("listeFeld5").style.display = "block";
+
+          erstelleErinnerungsListe(gelangenheitsbescheinigungen, 'listeFeld5', formatNeuigkeiten);
+          break;
+
+        case "faktura":
+          document.getElementById("zulassungChartLabel").textContent = "Rechnung stellen";
+
+          document.getElementById("zulassungsChart").remove();
+
+          document.getElementById("listeFeld5").style.display = "block";
+
+          erstelleErinnerungsListe(rechnungstellen, 'listeFeld5', formatNeuigkeiten);
+          break;
+
+        case "techAbwicklung":
+          document.getElementById("zulassungChartLabel").textContent = "Auslaufende HU (< 12 Monate)";
+
+          document.getElementById("zulassungsChart").remove();
+
+          document.getElementById("listeFeld5").style.display = "block";
+
+          erstelleErinnerungsListe(huAuslaufen, 'listeFeld5', formatNeuigkeitenOhneKunde);
+          break;
+
+        default:
+          
+          break;
+      }
+
+
+      
+
+      let finanzierungsDaten;
+      
+
+      // Untere Reihe linkes Feld
+      switch (aktuelleRolle) {
+        case "verkaufsleiter":
+
+          // Balkendiagramm für Finanzierung / Leasing / Bar erstellen
+          finanzierungsDaten = finanzierungDaten(daten, true, "");
+          erstelleFinanzierungsChart(finanzierungsDaten);
+          break;
+
+        case "verkaeufer":
+
+          // Balkendiagramm für Finanzierung / Leasing / Bar erstellen
+          finanzierungsDaten = finanzierungDaten(daten, false, "Verkäufer F");
+          erstelleFinanzierungsChart(finanzierungsDaten);
+          break;
+
+        case "verkaufsunterstuetzung":
+
+          //document.getElementById("finanzierungLabel").textContent = "";
+
+          // Balkendiagramm für Finanzierung / Leasing / Bar erstellen
+          finanzierungsDaten = finanzierungDaten(daten, false, "Verkäufer F");
+          erstelleFinanzierungsChart(finanzierungsDaten);
+          break;
+
+        case "faktura":
+          document.getElementById("finanzierungLabel").textContent = "Offene MwSt. Rückerstattungen";
+
+          const canvas = document.getElementById("finanzierungsChart");
+          canvas.remove();
+
+          document.getElementById("listeFeld7").style.display = "block";
+
+          erstelleErinnerungsListe(mwstRueckerstattung, 'listeFeld7', formatNeuigkeiten);
+
+          break;
+
+        case "techAbwicklung":
+
+          document.getElementById("finanzierungLabel").textContent = "Offene Nacharbeiten";
+
+          break;
+
+        default:
+          
+          break;
+      }
+
+
+
+
+
+      let bestModelle;
+
+
+      // Untere Reihe mittleres Feld
+      switch (aktuelleRolle) {
+        case "verkaufsleiter":
+
+          bestModelle = topModelle(daten);
+         erstelleModellChart(bestModelle);
+          break;
+
+        case "verkaeufer":
+
+          bestModelle = topModelle(daten);
+          erstelleModellChart(bestModelle);
+
+
+          break;
+
+        case "verkaufsunterstuetzung":
+
+          document.getElementById("topModelleLabel").textContent = "Fahrzeugbrief (ZLB II) nicht im Haus";
+
+          document.getElementById("topModelleCanvas").remove();
+
+          document.getElementById("listeFeld8").style.display = "block";
+
+          erstelleErinnerungsListe(fahrzeugAnliefern, 'listeFeld8', formatZLB);
+
+          break;
+
+        case "faktura":
+
+          document.getElementById("topModelleLabel").textContent = "";
+
+
+          break;
+
+        case "techAbwicklung":
+
+          document.getElementById("topModelleLabel").textContent = "Fahrzeuge im Bestand";
+
+          document.getElementById("topModelleCanvas").remove();
+
+          document.getElementById("listeFeld8").style.display = "block";
+
+          erstelleErinnerungsListe(offeneVertraege, 'listeFeld8', formatFahrzeuge);
+
+
+
+          break;
+
+        default:
+          
+          break;
+      }
+
+
+
+
+
+      let bestVerkaeufer;
+      
+      // Untere Reihe rechtes Feld
+      switch (aktuelleRolle) {
+        case "verkaufsleiter":
+
+
+          bestVerkaeufer = topVerkaeufer(daten);
+          erstelleVerkäuferChart(bestVerkaeufer);
+          break;
+
+        case "verkaeufer":
+
+          document.getElementById("topVerkaueferLabel").textContent = "Verkaufsfertige Fahrzeuge";
+
+          document.getElementById("topVerkaufer").remove();
+
+          document.getElementById("listeFeld9").style.display = "block";
+
+          erstelleErinnerungsListe(fahrzeugVerkaufsfertig, 'listeFeld9', verkaufsfertig);
+
+          break;
+
+        case "verkaufsunterstuetzung":
+
+          document.getElementById("topVerkaueferLabel").textContent = "";
+
+          break;
+
+        case "faktura":
+
+          document.getElementById("topVerkaueferLabel").textContent = "";
+
+          break;
+
+        case "techAbwicklung":
+
+          document.getElementById("topVerkaueferLabel").textContent = "Fahrzeuge in Anlieferung";
+
+          const canvas = document.getElementById("topVerkaufer").remove();
+
+          document.getElementById("listeFeld9").style.display = "block";
+
+          erstelleErinnerungsListe(fahrzeugAnliefern, 'listeFeld9', formatFahrzeugeAnlieferung);
+
+          break;
+
+        default:
+          
+          break;
+      }
+
+
+
+
+      
+
+
+      
+
+    }
+
+
+    window.onload = function() {
+      öffneDashboard(); // Dashboard Daten direkt beim Laden aktualisieren
+      
+    }
+
+
+
+
+    function zurückZurÜbersicht () {
+
+      window.open (
+
+        "Übersicht.html",
+        "Übersicht",
+        );
+
+      window.close();
+    }
+
+// Freizugebende Kaufverträge zählen
+function zaehleFreizugebendeVertaege (daten) {
+
+      const freizugebendeVertraege = daten.filter(e =>
+        Array.isArray(e.prozessStatus) &&
+        e.prozessStatus.length === 5 &&
+        e.prozessStatus.every(status => status === false)
+      ).length;
+
+      document.getElementById('freizugebendeVertraege').textContent = freizugebendeVertraege || '–';
+}
+
+
+// Zählt die am meisten verkauften Modelle
+    function topModelle(daten) {
+        const modellStatistik = {};
+
+        daten.forEach(e => {
+          const modell = e.modell?.trim();
+          if (modell) {
+            modellStatistik[modell] = (modellStatistik[modell] || 0) + 1;
+          }
+        });
+
+        const top3 = Object.entries(modellStatistik)
+          .map(([name, count]) => ({ name: String(name), verkaufe: Number(count) }))
+          .sort((a, b) => b.verkaufe - a.verkaufe)
+          .slice(0, 3);
+
+        const topNamen = top3.map(v => v.name);       // Array von Strings
+        const topWerte = top3.map(v => v.verkaufe);   // Array von Zahlen
+
+        // Optional: Anzeige im HTML
+        const top3Text = top3
+          .map((v, index) => `${index + 1}. ${v.name} (${v.verkaufe} Verkäufe)`)
+          .join('\n');
+
+        // Rückgabe der Arrays
+        return { topNamen, topWerte };
+      }
+
+
+// Zählt entweder alle Aufträge oder die eines Verkäufers
+function anzahlAuftraege (data, total, verkaeuferID = "") {
+
+  let anzahlOffeneAuftraege = 0;
+
+  if (total === true) {
+
+    // Anzahl der gesamten Aufträge
+    anzahlOffeneAuftraege = data.length;
+  } else {
+
+    // Anzahl der Aufträge eines Verkäufers
+    anzahlOffeneAuftraege = data.filter(auftrag => auftrag.verkaufer === verkaeuferID).length;
+  }
+
+  document.getElementById('anzahlAuftraege').textContent = anzahlOffeneAuftraege;
+}
+
+
+// Zählt entweder alle auslieferungsbereite Fahrzeuge oder nur die eines Verkäufers
+function anzahlAuslieferbereiteFahrzeuge(data, total, verkaeuferID = "") {
+  let gefilterteDaten;
+
+  if (total === true || verkaeuferID === "") {
+    // Alle Datensätze verwenden
+    gefilterteDaten = data;
+  } else {
+    // Nur Datensätze des angegebenen Verkäufers
+    gefilterteDaten = data.filter(e => e.verkaufer === verkaeuferID);
+  }
+
+  // Auslieferbare Fahrzeuge zählen: Status 3 bei Index 3, 4 und 5
+  const auslieferbereit = gefilterteDaten.filter(e =>
+    Array.isArray(e.prozessStatus) &&
+    e.prozessStatus.length >= 6 &&
+    e.prozessStatus[3] === 3 &&
+    e.prozessStatus[4] === 3 &&
+    e.prozessStatus[5] === 3
+  ).length;
+
+  // Ausgabe im HTML
+  document.getElementById('auslieferbereit').textContent = auslieferbereit || '–';
+}
+
+
+
+// Ermittelt entweder generellen nächsten Übergabetermin oder den nächsten des Verkäufers
+function naechsterUebergabetermin (data, total, verkaeuferID = "") {
+
+  const heute = new Date();
+
+  // Daten filtern je nach total
+  const gefilterteDaten = total
+    ? data
+    : data.filter(e => e.verkaufer === verkaeuferID);
+
+  // Übergabetermine extrahieren und filtern
+  const zukunftsTermine = gefilterteDaten
+    .map(e => new Date(e.übergabeDatum))
+    .filter(datum => !isNaN(datum) && datum > heute)
+    .sort((a, b) => a - b);
+
+  // Nächsten Termin auswählen
+  const nächsterTermin = zukunftsTermine[0];
+
+  // Ausgabe im HTML
+  document.getElementById('naechsterTermin').textContent = nächsterTermin?.toLocaleDateString('de-DE') || '–';
+
+}
+
+
+// Ermittelt entweder die Top5 Marken der gesamten verkauften Fahrzeuge oder nur eines Verkäufers
+function berechneTopMarken (data, total, verkaeuferID = "") {
+
+  const relevanteMarken = ['BMW', 'MINI', 'ORA', 'WEY', 'MAXUS'];
+  const markenHaeufigkeit = {};
+
+  // Initialisiere Zähler
+  relevanteMarken.forEach(marke => {
+    markenHaeufigkeit[marke] = 0;
+  });
+
+  // Filtere Daten je nach Modus
+  const gefilterteDaten = total
+    ? data
+    : data.filter(e => e.verkaufer === verkaeuferID);
+
+  // Zähle Vorkommen
+  gefilterteDaten.forEach(e => {
+    const marke = e.marke?.trim().toUpperCase();
+    if (relevanteMarken.includes(marke)) {
+      markenHaeufigkeit[marke]++;
+    }
+  });
+
+  // Sortiere nach Häufigkeit
+  const sortierteMarken = Object.entries(markenHaeufigkeit)
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 5); // Top 5
+
+  const topMarken = sortierteMarken.map(([marke]) => marke);
+  const topWerte = sortierteMarken.map(([_, count]) => count);
+
+  // Optional: Anzeige im HTML
+  const topText = sortierteMarken
+    .map(([marke, count], index) => `${index + 1}. ${marke} (${count})`)
+    .join('\n');
+
+  // document.getElementById('topMarken').textContent = topText || '–';
+
+  return { topMarken, topWerte };
+}
+
+
+// Ermittelt den Anteil von Zulassungen durch den Kunden und durch D+Z
+function zulassungsDaten (data, total, verkaeuferID = "") {
+
+  let kundeZulassung = 0;
+  let DZZulassung = 0;
+
+  // Filtere Daten je nach Modus
+  const gefilterteDaten = total
+    ? data
+    : data.filter(e => e.verkaufer === verkaeuferID);
+
+  // Zähle Zulassungsarten
+  gefilterteDaten.forEach(e => {
+    if (e.zulassung === "kunde") {
+      kundeZulassung++;
+    } else if (e.zulassung === "DZ") {
+      DZZulassung++;
+    }
+  });
+
+  return { kundeZulassung, DZZulassung };
+   
+}
+
+
+// Ermittelt den Anteil von Neuwagen zu Gebrauchtwagen
+function neuwagenDaten (data, total, verkaeuferID = "") {
+
+  let neuwagenArt = 0;
+  let gebrauchtwagenArt = 0;
+
+  // Filtere Daten je nach Modus
+  const gefilterteDaten = total
+    ? data
+    : data.filter(e => e.verkaufer === verkaeuferID);
+
+  // Zähle Neuwagen und Gebrauchtwagen
+  gefilterteDaten.forEach(e => {
+    if (e.gwWagen === "Neuwagen") {
+      neuwagenArt++;
+    } else if (e.gwWagen === "Gebrauchtwagen") {
+      gebrauchtwagenArt++;
+    }
+  });
+
+  return { neuwagenArt, gebrauchtwagenArt };
+}
+
+
+// Ermittelt den Anteil von Finanzierung über BMWBank/Santander, Leasing (Alphabet) und Barzahlung
+function finanzierungDaten (data, total, verkaeuferID = "") {
+
+  const finanzierungsarten = ['BMWBank', 'Santander', 'Alphabet', 'Keine'];
+  const finanzierungsZähler = {
+    BMWBank: 0,
+    Santander: 0,
+    Alphabet: 0,
+    Keine: 0
+  };
+
+  // Filtere Daten je nach Modus
+  const gefilterteDaten = total
+    ? data
+    : data.filter(e => e.verkaufer === verkaeuferID);
+
+  // Zähle Finanzierungsarten
+  gefilterteDaten.forEach(e => {
+    const art = e.finanzierung?.trim();
+    if (finanzierungsarten.includes(art)) {
+      finanzierungsZähler[art]++;
+    }
+  });
+
+  // Sortiere und extrahiere Bezeichnungen und Werte
+  const labels = finanzierungsarten;
+  const werte = labels.map(label => finanzierungsZähler[label]);
+
+  return { labels, werte };
+}
+
+
+// Ermittelt die Top3 Verkäufer
+      function topVerkaeufer(daten) {
+
+        const verkaeuferStatistik = {};
+
+        daten.forEach(e => {
+          const name = e.verkaufer?.trim();
+          if (name) {
+            verkaeuferStatistik[name] = (verkaeuferStatistik[name] || 0) + 1;
+          }
+        });
+
+        const top3 = Object.entries(verkaeuferStatistik)
+          .map(([name, count]) => ({ name: String(name), verkaufe: Number(count) }))
+          .sort((a, b) => b.verkaufe - a.verkaufe)
+          .slice(0, 3);
+
+        const topNamen = top3.map(v => v.name);       // Array von Strings
+        const topWerte = top3.map(v => v.verkaufe);   // Array von Zahlen
+
+        // Optional: Anzeige im HTML
+        const top3Text = top3
+          .map((v, index) => `${index + 1}. ${v.name} (${v.verkaufe} Verkäufe)`)
+          .join('\n');
+
+        // Rückgabe der Arrays
+        return { topNamen, topWerte };
+      }
+
+
+
+function updateTextColor(id) {
+    const element = document.getElementById(id);
+    const value = parseInt(element.textContent);
+
+    if (!isNaN(value)) {
+      element.style.color = value > 0 ? "red" : "black";
+    } else {
+      element.style.color = "black"; // Standardfarbe bei ungültigem Wert
+    }
+  }
+
+
+
+function erstelleVerkäuferChart(data) {
+
+  //const result = topVerkaeufer();
+
+
+    const ctx = document.getElementById('topVerkaufer').getContext('2d');
+      new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: data.topNamen, // Nur 3 Balken
+          datasets: [{
+            label: 'Fahrzeuge',
+            data: data.topWerte,
+            backgroundColor: 'steelblue'
+          }]
+        },
+        options: {
+          indexAxis: 'y', // Liegende Balken
+          scales: {
+            x: {
+              beginAtZero: true
+            }
+          },
+          plugins: {
+            legend: {
+              display: false
+            }
+          }
+        }
+      });
+  }
+
+
+//Erstellt Top3 Balkendiagramm für die meistverkauftesten Modelle
+function erstelleModellChart(data) {
+
+
+    const ctx = document.getElementById('topModelleCanvas').getContext('2d');
+      new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: data.topNamen, // Nur 3 Balken
+          datasets: [{
+            label: 'Fahrzeuge',
+            data: data.topWerte,
+            backgroundColor: 'steelblue'
+          }]
+        },
+        options: {
+
+          indexAxis: 'y', // Liegende Balken
+          scales: {
+            x: {
+              beginAtZero: true
+            }
+          },
+          plugins: {
+            legend: {
+              display: false
+            }
+          }
+        }
+      });
+  }
+
+
+
+
+
+
+  // Erstelle Zeitdiagramm mit den Verkäufen pro Woche
+
+  function erstelleVerkaufsverlaufChart() {
+  const daten = JSON.parse(localStorage.getItem('auftraege')) || [];
+
+  const wochenStatistik = {};
+
+  daten.forEach(e => {
+    const datum = new Date(e.verkaufsDatum); // oder e.übergabeDatum
+    if (!isNaN(datum)) {
+      // Kalenderwoche berechnen
+      const jahr = datum.getFullYear();
+      const ersteJanuar = new Date(jahr, 0, 1);
+      const tageSeitJahresbeginn = Math.floor((datum - ersteJanuar) / (1000 * 60 * 60 * 24));
+      const kw = Math.ceil((tageSeitJahresbeginn + ersteJanuar.getDay() + 1) / 7);
+
+      const key = `${jahr}-KW${kw}`;
+      wochenStatistik[key] = (wochenStatistik[key] || 0) + 1;
+    }
+  });
+
+  //const labels = Object.keys(wochenStatistik).sort();
+  // const werte = labels.map(label => wochenStatistik[label]);
+
+
+const labels = [
+  '2022-KW52', '2023-KW1', '2023-KW2', '2023-KW3', '2023-KW4', '2023-KW5',
+  '2023-KW6', '2023-KW7', '2023-KW8', '2023-KW9', '2023-KW10', '2023-KW11',
+  '2023-KW12', '2023-KW13', '2023-KW14', '2023-KW15', '2023-KW16', '2023-KW17',
+  '2023-KW18', '2023-KW19', '2023-KW20', '2023-KW21', '2023-KW22', '2023-KW23',
+  '2023-KW24', '2023-KW25', '2023-KW26', '2023-KW27', '2023-KW28', '2023-KW29',
+  '2023-KW30', '2023-KW31', '2023-KW32', '2023-KW33', '2023-KW34', '2023-KW35',
+  '2023-KW36', '2023-KW37', '2023-KW38', '2023-KW39', '2023-KW40', '2023-KW41',
+  '2023-KW42', '2023-KW43', '2023-KW44', '2023-KW45', '2023-KW46', '2023-KW47',
+  '2023-KW48', '2023-KW49', '2023-KW50', '2023-KW51', '2023-KW52'
+];
+
+
+const werte = [
+  1, 8, 5, 13, 13, 10, 7, 9, 11, 13, 10, 6, 9, 8, 12, 10, 14, 12,
+  5, 10, 13, 16, 8, 7, 9, 11, 8, 5, 7, 10, 13, 7, 11, 5, 13, 16,
+  10, 13, 6, 13, 7, 13, 7, 9, 11, 8, 11, 8, 12, 7, 12, 11, 11
+];
+
+
+  const ctx = document.getElementById('verkaufsVerlaufCanvas').getContext('2d');
+  new Chart(ctx, {
+    type: 'line',
+    data: {
+      labels: labels,
+      datasets: [{
+        label: 'Verkäufe pro Woche',
+        data: werte,
+        borderColor: 'steelblue',
+        backgroundColor: 'rgba(70,130,180,0.2)',
+        fill: true
+      }]
+    },
+    options: {
+      responsive: true,
+      plugins: {
+            legend: {
+              display: false // Entfernt das Label über der Grafik
+            }
+          },
+      scales: {
+        x: {
+          ticks: {
+            display: false // Entfernt die Beschriftung der x-Achse
+          },
+
+          title: {
+            display: false,
+            text: 'Kalenderwoche'
+          }
+        },
+        y: {
+          beginAtZero: true,
+          title: {
+            display: true,
+            text: 'Anzahl Verkäufe'
+          }
+        }
+      }
+    }
+  });
+}
+
+
+
+
+
+function erstelleMarkenKreisdiagramm(data) {
+  const ctx = document.getElementById('markenKreisDiagramm').getContext('2d');
+  new Chart(ctx, {
+    type: 'pie',
+    data: {
+      labels: data.topMarken,
+      datasets: [{
+        label: 'Fahrzeuge',
+        data: data.topWerte,
+        backgroundColor: [
+          'steelblue',
+          'orange',
+          'green',
+          'red',
+          'purple'
+        ]
+      }]
+    },
+    options: {
+      responsive: true,
+       maintainAspectRatio: false,
+      layout: {
+          padding: {
+            right: 0
+          }
+        },
+      plugins: {
+        
+      legend: {
+          display: true,
+          position: 'bottom', // statt 'right'
+          align: 'start'   // optional: linksbündig
+        }
+
+      }
+    }
+  });
+}
+
+
+
+
+function erstelleListeOffeneKaufverträge(vertraege) {
+  const container = document.getElementById('listeOffeneVertraege');
+  if (!container) return;
+
+  container.innerHTML = ''; // Vorherigen Inhalt entfernen
+
+  const liste = document.createElement('ul');
+
+  vertraege.forEach(v => {
+    const eintrag = document.createElement('li');
+    eintrag.textContent = `ID: ${v.id}, Kunde: ${v.kunde}, Fahrgestellnummer: ${v.fahrgestellnummer}`;
+    liste.appendChild(eintrag);
+  });
+
+  container.appendChild(liste);
+}
+
+
+
+
+const offeneVertraege = [
+  { id: 'KV001', kunde: 'Müller GmbH', fahrgestellnummer: 'WVWZZZ1JZXA123456' },
+  { id: 'KV002', kunde: 'Autohaus Schmidt', fahrgestellnummer: 'WVWZZZ1JZXC654321' },
+  { id: 'KV003', kunde: 'Becker & Söhne', fahrgestellnummer: 'WVWZZZ1JZXB789012' },
+  { id: 'KV004', kunde: 'KFZ-Service Klein', fahrgestellnummer: 'WVWZZZ1JZXD210987' },
+  { id: 'KV005', kunde: 'Garage Weber', fahrgestellnummer: 'WVWZZZ1JZXE345678' },
+  { id: 'KV006', kunde: 'Autohaus König', fahrgestellnummer: 'WVWZZZ1JZXF876543' },
+  { id: 'KV007', kunde: 'Mobil GmbH', fahrgestellnummer: 'WVWZZZ1JZXG901234' },
+  { id: 'KV008', kunde: 'Fahrzeugtechnik Braun', fahrgestellnummer: 'WVWZZZ1JZXH432109' },
+  { id: 'KV009', kunde: 'Auto & Mehr GmbH', fahrgestellnummer: 'WVWZZZ1JZXJ567890' },
+  { id: 'KV010', kunde: 'Werkstatt Huber', fahrgestellnummer: 'WVWZZZ1JZXK098765' },
+  { id: 'KV011', kunde: 'KFZ Müller & Partner', fahrgestellnummer: 'WVWZZZ1JZXL112233' },
+  { id: 'KV012', kunde: 'Autohaus Reiter', fahrgestellnummer: 'WVWZZZ1JZXM332211' },
+  { id: 'KV013', kunde: 'Privatkunde Lehmann', fahrgestellnummer: 'WVWZZZ1JZXN445566' },
+  { id: 'KV014', kunde: 'KFZ-Service Lang', fahrgestellnummer: 'WVWZZZ1JZXP665544' },
+  { id: 'KV015', kunde: 'Privatkunde Meier', fahrgestellnummer: 'WVWZZZ1JZXQ778899' }
+];
+
+
+
+const neuigkeiten = [
+  { id: '01', kunde: 'Tom Becker', fahrgestellnummer: 'Zahlungseingang erfolgt! (09.09.2025)' },
+  { id: '02', kunde: 'Jan Müller', fahrgestellnummer: 'Fahrzeugauslieferung erfolgt! (08.09.2025)' },
+  { id: '03', kunde: 'Laura Weber', fahrgestellnummer: 'Kaufvertrag genehmigt! (07.09.2025)' },
+  { id: '04', kunde: 'Peter Wagner', fahrgestellnummer: 'Zahlungseingang erfolgt! (07.09.2025)' },
+  { id: '05', kunde: 'Mia Fischer', fahrgestellnummer: 'Zahlungseingang erfolgt! (06.09.2025)' },
+  { id: '06', kunde: 'Max Wagner', fahrgestellnummer: 'Kaufvertrag genehmigt! (06.09.2025)' },
+  { id: '07', kunde: 'Sophie Schneider', fahrgestellnummer: 'Fahrzeugauslieferung erfolgt! (05.09.2025)' },
+  { id: '08', kunde: 'Sophie Schmidt', fahrgestellnummer: 'Auftrag abgeschlossen! (05.09.2025)' },
+  { id: '09', kunde: 'Anna Müller', fahrgestellnummer: 'Kaufvertrag genehmigt! (05.09.2025)' },
+  { id: '10', kunde: 'Laura Schneider', fahrgestellnummer: 'Zahlungseingang erfolgt! (04.09.2025)' },
+  { id: '11', kunde: 'Julia Fischer', fahrgestellnummer: 'Zahlungseingang erfolgt! (03.09.2025)' },
+  { id: '12', kunde: 'Jan Becker', fahrgestellnummer: 'Kaufvertrag genehmigt! (03.09.2025)' },
+  { id: '13', kunde: 'Sophie Weber', fahrgestellnummer: 'Fahrzeugauslieferung erfolgt! (03.09.2025)' },
+  { id: '14', kunde: 'Julia Wagner', fahrgestellnummer: 'Auftrag abgeschlossen! (02.09.2025)' },
+  { id: '15', kunde: 'Mia Weber', fahrgestellnummer: 'Auftrag abgeschlossen! (02.09.2025)' }
+];
+
+
+const rechnungstellen = [
+  { id: '01', kunde: 'Tom Becker', fahrgestellnummer: 'Fahrzeugrechnung auf den 09.09.2025 stellen' },
+  { id: '02', kunde: 'Jan Müller', fahrgestellnummer: 'Zulassungsrechnung auf den 08.09.2025 stellen' },
+  { id: '03', kunde: 'Laura Weber', fahrgestellnummer: 'Fahrzeugrechnung auf den 07.09.2025 stellen' },
+  { id: '04', kunde: 'Peter Wagner', fahrgestellnummer: 'Zulassungsrechnung auf den 07.09.2025 stellen' },
+  { id: '05', kunde: 'Mia Fischer', fahrgestellnummer: 'Fahrzeugrechnung auf den 06.09.2025 stellen' },
+  { id: '06', kunde: 'Max Wagner', fahrgestellnummer: 'Zulassungsrechnung auf den 06.09.2025 stellen' },
+  { id: '07', kunde: 'Sophie Schneider', fahrgestellnummer: 'Zulassungsrechnung auf den 05.09.2025 stellen' },
+  { id: '08', kunde: 'Sophie Schmidt', fahrgestellnummer: 'Fahrzeugrechnung auf den 05.09.2025 stellen' },
+  { id: '09', kunde: 'Anna Müller', fahrgestellnummer: 'Fahrzeugrechnung auf den 05.09.2025 stellen' },
+  { id: '10', kunde: 'Laura Schneider', fahrgestellnummer: 'Fahrzeugrechnung auf den 04.09.2025 stellen' },
+  { id: '11', kunde: 'Julia Fischer', fahrgestellnummer: 'Fahrzeugrechnung auf den 03.09.2025 stellen' },
+  { id: '12', kunde: 'Jan Becker', fahrgestellnummer: 'Fahrzeugrechnung auf den 03.09.2025 stellen' },
+  { id: '13', kunde: 'Sophie Weber', fahrgestellnummer: 'Zulassungsrechnung auf den 03.09.2025 stellen' },
+  { id: '14', kunde: 'Julia Wagner', fahrgestellnummer: 'Fahrzeugrechnung auf den 02.09.2025 stellen' },
+  { id: '15', kunde: 'Mia Weber', fahrgestellnummer: 'Zulassungsrechnung auf den 02.09.2025 stellen' }
+];
+
+
+
+const bezahlde = [
+  { id: '01', kunde: 'Tom Becker', fahrgestellnummer: 'Bezahl.de bis 09.09.2025 verschicken' },
+  { id: '02', kunde: 'Jan Müller', fahrgestellnummer: 'Bezahl.de bis 08.09.2025 verschicken' },
+  { id: '03', kunde: 'Laura Weber', fahrgestellnummer: 'Bezahl.de bis 07.09.2025 verschicken' },
+  { id: '04', kunde: 'Peter Wagner', fahrgestellnummer: 'Bezahl.de bis 07.09.2025 verschicken' },
+  { id: '05', kunde: 'Mia Fischer', fahrgestellnummer: 'Bezahl.de bis 06.09.2025 verschicken' }
+];
+
+
+const zahlungseingaenge = [
+  { id: '01', kunde: 'Tom Becker', fahrgestellnummer: 'Zahlung (Fahrzeug) erwartet bis 09.09.2025' },
+  { id: '02', kunde: 'Jan Müller', fahrgestellnummer: 'Zahlung (Zulassung) erwartet bis 08.09.2025' },
+  { id: '03', kunde: 'Laura Weber', fahrgestellnummer: 'Zahlung (Fahrzeug) erwartet bis 07.09.2025' },
+  { id: '04', kunde: 'Peter Wagner', fahrgestellnummer: 'Zahlung (Zulassung) erwartet bis 07.09.2025' },
+  { id: '05', kunde: 'Mia Fischer', fahrgestellnummer: 'Zahlung (Fahrzeug) erwartet bis 06.09.2025' }
+];
+
+
+const mwstRueckerstattung = [
+  { id: '01', kunde: 'Tom Becker', fahrgestellnummer: 'Gelangensbestätigung liegt vor!' },
+  { id: '02', kunde: 'Jan Müller', fahrgestellnummer: 'Gelangensbestätigung liegt vor!' },
+  { id: '03', kunde: 'Laura Weber', fahrgestellnummer: 'Gelangensbestätigung liegt vor!' }
+];
+
+const huAuslaufen = [
+  { id: '01', kunde: 'Tom Becker', fahrgestellnummer: 'WVWZZZ1JZXA123456: HU läuft am 09.09.2025 ab' },
+  { id: '02', kunde: 'Jan Müller', fahrgestellnummer: 'WVWZZZ1JZXC654321: HU läuft am 19.09.2025 ab' },
+  { id: '03', kunde: 'Laura Weber', fahrgestellnummer: 'WVWZZZ1JZXD210987: HU läuft am 25.09.2025 ab' },
+  { id: '04', kunde: 'Peter Wagner', fahrgestellnummer: 'WVWZZZ1JZXH432109: HU läuft am 28.09.2025 ab' },
+  { id: '05', kunde: 'Mia Fischer', fahrgestellnummer: 'WVWZZZ1JZXN445566: HU läuft am 30.09.2025 ab' }
+];
+
+
+const zulassungen = [
+  { id: '01', kunde: 'Tom Becker', fahrgestellnummer: 'Zulassung bis 18.09.2025 beantragen (WVWZZZ1JZXA123456)' },
+  { id: '02', kunde: 'Jan Müller', fahrgestellnummer: 'Zulassung bis 19.09.2025 beantragen (WVWZZZ1JZXC654321)' },
+  { id: '03', kunde: 'Laura Weber', fahrgestellnummer: 'Zulassung bis 25.09.2025 beantragen (WVWZZZ1JZXD210987)' },
+  { id: '04', kunde: 'Peter Wagner', fahrgestellnummer: 'Zulassung bis 28.09.2025 beantragen (WVWZZZ1JZXH432109)' },
+  { id: '05', kunde: 'Mia Fischer', fahrgestellnummer: 'Zulassung bis 30.09.2025 beantragen (WVWZZZ1JZXN445566)' }
+];
+
+
+const finanzierungen = [
+  { id: '01', kunde: 'Tom Becker', fahrgestellnummer: 'Finanzierung beantragen' },
+  { id: '02', kunde: 'Jan Müller', fahrgestellnummer: 'Finanzierung verschicken' },
+  { id: '03', kunde: 'Laura Weber', fahrgestellnummer: 'Finanzierung beantragen' },
+  { id: '04', kunde: 'Peter Wagner', fahrgestellnummer: 'Finanzierung beantragen' },
+  { id: '05', kunde: 'Mia Fischer', fahrgestellnummer: 'Finanzierung verschicken' }
+];
+
+
+const gelangenheitsbescheinigungen = [
+  { id: '13', kunde: 'Tom Becker', fahrgestellnummer: 'Gelangensbestätigung anfordern' },
+  { id: '14', kunde: 'Jan Müller', fahrgestellnummer: 'Gelangensbestätigung anfordern' },
+  { id: '23', kunde: 'Laura Weber', fahrgestellnummer: 'Gelangensbestätigung anfordern' }
+];
+
+
+
+const fahrzeugAnliefern = [
+  { id: '01', kunde: '12.08.2025', fahrgestellnummer: 'WVWZZZ1JZXA123456'},
+  { id: '02', kunde: '12.08.2025', fahrgestellnummer: 'WVWZZZ1JZXC654321' },
+  { id: '03', kunde: '13.08.2025', fahrgestellnummer: 'WVWZZZ1JZXD210987' },
+  { id: '04', kunde: '15.08.2025', fahrgestellnummer: 'WVWZZZ1JZXH432109' },
+  { id: '05', kunde: '18.08.2025', fahrgestellnummer: 'WVWZZZ1JZXN445566' },
+   { id: '01', kunde: '12.08.2025', fahrgestellnummer: 'WVWZZZ1JZXA123456'},
+  { id: '02', kunde: '12.08.2025', fahrgestellnummer: 'WVWZZZ1JZXC654321' },
+  { id: '03', kunde: '13.08.2025', fahrgestellnummer: 'WVWZZZ1JZXD210987' },
+  { id: '04', kunde: '15.08.2025', fahrgestellnummer: 'WVWZZZ1JZXH432109' },
+  { id: '05', kunde: '18.08.2025', fahrgestellnummer: 'WVWZZZ1JZXN445566' },
+   { id: '01', kunde: '20.08.2025', fahrgestellnummer: 'WVWZZZ1JZXA123456'},
+  { id: '02', kunde: '24.08.2025', fahrgestellnummer: 'WVWZZZ1JZXC654321' },
+  { id: '03', kunde: '24.08.2025', fahrgestellnummer: 'WVWZZZ1JZXD210987' },
+  { id: '04', kunde: '26.08.2025', fahrgestellnummer: 'WVWZZZ1JZXH432109' },
+  { id: '05', kunde: '27.08.2025', fahrgestellnummer: 'WVWZZZ1JZXN445566' }
+];
+
+
+const fahrzeugVerkaufsfertig = [
+  { id: '01', kunde: 'MAXUS Deliver 9', fahrgestellnummer: 'WVWZZZ1JZXA123456'},
+  { id: '02', kunde: 'BMW i5 eDrive40', fahrgestellnummer: 'WVWZZZ1JZXC654321' },
+  { id: '03', kunde: 'BMW i5 eDrive40', fahrgestellnummer: 'WVWZZZ1JZXD210987' },
+  { id: '04', kunde: 'ORA Funky Cat 300 Pro+', fahrgestellnummer: 'WVWZZZ1JZXH432109' },
+  { id: '05', kunde: 'MAXUS T90 EV', fahrgestellnummer: 'WVWZZZ1JZXN445566' },
+  { id: '01', kunde: 'BMW 535d xDrive', fahrgestellnummer: 'WVWZZZ1JZXA123456'},
+  { id: '02', kunde: 'BMW 535d xDrive', fahrgestellnummer: 'WVWZZZ1JZXC654321' },
+  { id: '03', kunde: 'MINI Cooper SE', fahrgestellnummer: 'WVWZZZ1JZXD210987' },
+  { id: '04', kunde: 'BMW 535d xDrive', fahrgestellnummer: 'WVWZZZ1JZXH432109' },
+  { id: '05', kunde: 'MAXUS T90 EV', fahrgestellnummer: 'WVWZZZ1JZXN445566' },
+  { id: '01', kunde: 'MAXUS T90 EV', fahrgestellnummer: 'WVWZZZ1JZXA123456'},
+  { id: '02', kunde: 'MINI Countryman SE ALL4', fahrgestellnummer: 'WVWZZZ1JZXC654321' },
+  { id: '03', kunde: 'ORA Funky Cat 400 GT', fahrgestellnummer: 'WVWZZZ1JZXD210987' },
+  { id: '04', kunde: 'ORA Funky Cat 400 GT', fahrgestellnummer: 'WVWZZZ1JZXH432109' },
+  { id: '05', kunde: 'WEY Coffee 01 Plug-in Hybrid', fahrgestellnummer: 'WVWZZZ1JZXN445566' }
+];
+
+
+
+
+
+
+function erstelleErinnerungsListe(vertraege, containerId, formatEintrag) {
+  const container = document.getElementById(containerId);
+  if (!container) return;
+
+  // Vorherigen Inhalt entfernen (optional, je nach gewünschtem Verhalten)
+  // container.innerHTML = '';
+
+  // Neue Liste erstellen
+  const listeContainer = document.createElement('div');
+  listeContainer.id = `liste-${containerId}`;
+  const liste = document.createElement('ul');
+
+  vertraege.forEach(v => {
+    const eintrag = document.createElement('li');
+    eintrag.textContent = formatEintrag(v);
+    liste.appendChild(eintrag);
+  });
+
+  listeContainer.appendChild(liste);
+  container.appendChild(listeContainer);
+}
+
+
+
+function formatKaufvertragEintrag(v) {
+  return `ID#${v.id}: ${v.kunde} – FGN: ${v.fahrgestellnummer}`;
+}
+
+
+function formatZahlungseingangEintrag(v) {
+  return `ID#${v.id}: ${v.kunde} – Zahlung bis: 14.09.2025`;
+}
+
+
+function formatNeuigkeiten (v) {
+  return `ID#${v.id}: ${v.kunde} – ${v.fahrgestellnummer}`;
+}
+
+function formatNeuigkeitenOhneKunde (v) {
+  return `ID#${v.id}: ${v.fahrgestellnummer}`;
+}
+
+function formatFahrzeuge (v) {
+  return `${v.fahrgestellnummer}: Angeliefert am 17.08.2025`;
+}
+
+
+function formatFahrzeugeAnlieferung (v) {
+  return `${v.fahrgestellnummer} eingekauft am: ${v.kunde}`;
+}
+
+
+function formatZLB (v) {
+  return `${v.fahrgestellnummer}: Fahrzeugbrief nicht vorhanden`;
+}
+
+function verkaufsfertig (v) {
+  return `${v.fahrgestellnummer} - ${v.kunde}`;
+}
+
+
+
+function erstelleZulassungsChart(data) {
+  const ctx = document.getElementById('zulassungsChart').getContext('2d');
+  new Chart(ctx, {
+    type: 'bar', // Stehende Balken
+    data: {
+      labels: ['Kundenzulassung', 'DZ-Zulassung'],
+      datasets: [{
+        label: 'Anzahl',
+        data: [data.kundeZulassung, data.DZZulassung],
+        backgroundColor: 'green'
+      }]
+    },
+    options: {
+      indexAxis: 'x', // Stehende Balken
+      scales: {
+        y: {
+          beginAtZero: true
+        }
+      },
+      plugins: {
+        legend: {
+          display: false
+        }
+      }
+    }
+  });
+}
+
+
+function erstelleFinanzierungsChart(data) {
+  const ctx = document.getElementById('finanzierungsChart').getContext('2d');
+
+  new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels: data.labels, // ['BMWBank', 'Santander', 'Alphabet', 'Keine']
+      datasets: [{
+        label: 'Anzahl Fahrzeuge',
+        data: data.werte, // [Anzahl BMWBank, Anzahl Santander, ...]
+        backgroundColor: ['#0033A0', '#D50032', '#00A859', '#999999']
+      }]
+    },
+    options: {
+      indexAxis: 'x',
+      scales: {
+        y: {
+          beginAtZero: true
+        }
+      },
+      plugins: {
+        legend: {
+          display: false
+        }
+      }
+    }
+  });
+}
+
+
+
+function erstelleNeuwagenChart(data) {
+  const ctx = document.getElementById('neuwagenChart').getContext('2d');
+  new Chart(ctx, {
+    type: 'bar', // Stehende Balken
+    data: {
+      labels: ['Neuwagen', 'Gebrauchtwagen'],
+      datasets: [{
+        label: 'Anzahl',
+        data: [data.neuwagenArt, data.gebrauchtwagenArt],
+        backgroundColor: 'green'
+      }]
+    },
+    options: {
+      indexAxis: 'x', // Stehende Balken
+      scales: {
+        y: {
+          beginAtZero: true
+        }
+      },
+      plugins: {
+        legend: {
+          display: false
+        }
+      }
+    }
+  });
+}
+
+
+
+  function findeRolle(userID) {
+    const daten = JSON.parse(localStorage.getItem("administrationDaten")) || [];
+
+    const nutzer = daten.find(person => person.userID === userID);
+    if (nutzer) {
+      return nutzer.rolle;
+    } else {
+      console.warn("Nutzer mit ID " + userID + " nicht gefunden.");
+      return "Fehler";
+    }
+  }
+
+
+
+function getTermineAusLocalStorage() {
+    const auftraege = JSON.parse(localStorage.getItem("auftraege")) || {};
+    const daten = [];
+
+    if (Array.isArray(auftraege.übergabeDatum) && Array.isArray(auftraege.kundenname)) {
+      for (let i = 0; i < auftraege.übergabeDatum.length; i++) {
+        const datum = auftraege.übergabeDatum[i];
+        const name = auftraege.kundenname[i];
+        const [jahr, monat, tag] = datum.split("-").map(Number);
+        daten.push({ jahr, monat, tag, name });
+      }
+    }
+
+    return daten;
+  }
+
+
+
+
+  let currentMonth = 8; // September (0-basiert)
+  let currentYear = 2025;
+
+  function getTermineAusLocalStorage() {
+    const auftraege = JSON.parse(localStorage.getItem("auftraege")) || [];
+    const daten = [];
+
+    if (Array.isArray(auftraege)) {
+      for (const eintrag of auftraege) {
+        if (eintrag.übergabeDatum && eintrag.kundenname) {
+          const [jahr, monat, tag] = eintrag.übergabeDatum.split("-").map(Number);
+          daten.push({ jahr, monat, tag, name: eintrag.kundenname });
+        }
+      }
+    }
+
+    return daten;
+  }
+
+  function generateKalender() {
+    const listeFeld = document.getElementById("prozessStatusGrid");
+    listeFeld.style.display = "block";
+
+    const termine = getTermineAusLocalStorage();
+
+    const firstDay = new Date(currentYear, currentMonth, 1).getDay(); // 0 = Sonntag
+    const daysInMonth = new Date(currentYear, currentMonth + 1, 0).getDate();
+
+    const wochentage = ["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"];
+    let html = `<div class="kalender-container">
+      <div class="kalender-header">
+        <div class="kalender-nav">
+          <button onclick="changeMonth(-1)">◀</button>
+        </div>
+        <h4>${new Date(currentYear, currentMonth).toLocaleString("de-DE", { month: "long", year: "numeric" })}</h4>
+        <div class="kalender-nav">
+          <button onclick="changeMonth(1)">▶</button>
+        </div>
+      </div>
+      <div class="kalender-grid">
+        ${wochentage.map(tag => `<div class="header">${tag}</div>`).join("")}
+    `;
+
+    let startOffset = (firstDay + 6) % 7; // Montag als Wochenstart
+    html += "<div></div>".repeat(startOffset);
+
+    for (let i = 1; i <= daysInMonth; i++) {
+      const tagesTermine = termine.filter(t =>
+        t.jahr === currentYear &&
+        t.monat === currentMonth + 1 &&
+        t.tag === i
+      );
+
+      html += `<div><strong>${i}</strong>${
+        tagesTermine.length > 0
+          ? tagesTermine.map(t => `<span class="termin">${t.name}</span>`).join("")
+          : ""
+      }</div>`;
+    }
+
+    html += "</div></div>";
+    listeFeld.innerHTML = html;
+  }
+
+  function changeMonth(delta) {
+    currentMonth += delta;
+    if (currentMonth < 0) {
+      currentMonth = 11;
+      currentYear--;
+    } else if (currentMonth > 11) {
+      currentMonth = 0;
+      currentYear++;
+    }
+    generateKalender();
+  }
+
+
+  </script>
+
+  <footer>
+    <p>© 2025 Drexl + Ziegler GmbH & Co. KG</p>
+  </footer>
+
+
+
+
+</body>
+
+</html>

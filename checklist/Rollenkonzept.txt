@@ -1,0 +1,143 @@
+Personen und Rollen
+Person	Kürzel	Rolle	Freigabe	
+Christian Ziegler	CZ	Verkaufsleiter, Einkauf	Alles	
+Andreas Mocnik	AM	Verkaufsleiter und Verkäufer	Formularbereich Verkauf, Statusbereich Verkauf, Checklistenbereich Verkauf	
+Wolfgang Merk	WM	Einkauf	Formularbereich Einkauf, Statusbereich Einkauf, Checklistenbereich Einkauf	
+Michael Mellen	MM	Verkäufer	Nur Formularbereich	
+Pascal Schober	PS	Verkäufer	Nur Formularbereich	
+Niko Graf	NG	Verkäufer	Nur Formularbereich	
+Marc von Petersdorff	MP	Verkäufer	Nur Formularbereich	
+Paul Rat	PR	Verkäufer	Nur Formularbereich	
+Adrian Puskas	AP	Verkäufer	Nur Formularbereich	
+Florjan Beqaj	FB	Verkäufer	Nur Formularbereich	
+Felix Meininger	FM	Verkäufer	Nur Formularbereich	
+Niklas Gütschow	NGÜ	Verkaufsunterstützung, Faktura	Nur Checklisten-bereich	
+Felix Hurler	FH	Verkaufsunterstützung, Faktura	Nur Checklisten-bereich	
+Anica Komorowsky	AK	Verkaufsunterstützung, Faktura	Nur Checklisten-bereich	
+Jennifer Pizza	JP	Verkaufsunterstützung, Faktura	Nur Checklisten-bereich	
+Michaela Leis	ML	Verkaufsunterstützung, Faktura	Nur Checklisten-bereich	
+Karin Kölbl	KK	Verkaufsunterstützung, Faktura	Nur Checklisten-bereich	
+Manuel Fleissner	MF	Technische Abwicklung	Formularbereich Einkauf und Checklistenbereich Einkauf & Verkauf	
+Vertretung Fleissner: Dominik Veit	DV	Technische Abwicklung	Formularbereich Einkauf und Checklistenbereich Einkauf & Verkauf	
+
+Dashboard ToDo Mitteilungen
+Verkaufsunterstützung
+-	Neuigkeiten
+o	#{ID}: {kundenname} – Kaufvertrag genehmigt! (am {Datum Checkbox Kaufvertrag genehmigt})
+ Erscheint sobald Verkaufsleiter Genehmigung erteilt
+ Verschwindet sobald Aufgaben aller Abteilungen begonnen wurden
+o	#{ID}: {kundenname} - Zahlungseingang erfolgt! {Datum Checkbox Zahlungseingang Fahrzeug}
+ Erscheint sobald Checkfeld „Zahlungseingang Fahrzeug“ angekreuzt wurde
+ Verschwindet sobald Fahrzeug zur Auslieferung bereit ist
+o	#{ID}: {kundenname} - Fahrzeugauslieferung erfolgt! {Datum erfolgte Auslieferung}
+ Erscheint sobald „erfolgte Auslieferung“ Datum gesetzt wird
+ Verschwindet sobald Aufgaben des Abschlusses bearbeitet werden
+o	#{ID}: {kundenname} – Kaufvertrag storniert! {Datum Checkbox Kaufvertrag storniert}
+ Erscheint sobald Verkaufsleiter Kaufvertrag storniert
+ Verschwindet sobald Aufgaben der Stornierung durchgeführt wurden
+o	#{ID}: {kundenname} – Nachtrag! {Datum Checkbox Nachtrag genehmigt}
+ Erscheint sobald Verkaufsleiter Nachtrag genehmigt
+ Verschwindet sobald Abschluss erfolgt ist
+-	Zulassungen
+o	#{ID}: {kundenname} – Zulassung beantragen!
+ Erscheint wenn Zulassung durch D+Z und Checkfeld „Zulassung beantragt“
+    noch nicht angekreuzt
+ Verschwindet sobald Checkfeld „Zulassung beantragt“ angekreuzt wurde
+o	#{ID}: {kundenname} – Zulassung noch nicht eingetroffen.
+ Erscheint wenn Zulassung durch D+Z, Checkfeld „Zulassung beantragt“    
+    angekreuzt aber Checkfeld „Zulassung eingetroffen“ noch nicht angekreuzt
+ Verschwindet sobald Checkfeld „Zulassung eingetroffen“ angekreuzt wurde
+-	Finanzierungen
+o	#{ID}: {kundenname} - Finanzierung verschicken! (Fahrzeugauslieferung am {Datum Auslieferung})
+ Erscheint wenn Finanzierung gewählt und Fahrzeug ausgeliefert wurde 
+ Verschwindet sobald Checkfeld „Finanzierung verschickt“ angekreuzt wurde
+-	Gelangensbestätigungen
+o	#{ID}: {kundenname} – Gelangensbestätigung liegt nicht vor. (Fahrzeugauslieferung am {Datum Auslieferung} erfolgt)
+ Erscheint wenn EU-Ausland Kunde gewählt und Fahrzeug ausgeliefert 
+ Verschwindet sobald Checkfeld „Gelangensbestätigung erhalten“ angekreuzt 
+    wurde
+-	Fahrzeugbrief
+o	#{ID}: {leitzahl} – Fahrzeugbrief nicht hinterlegt.
+ Erscheint wenn Checkfeld „ZLB II im Haus“ nicht angekreuzt wurde 
+ Verschwindet sobald Checkfeld „ZLB II im Haus“ angekreuzt wurde
+
+
+
+
+Faktura
+-	Neuigkeiten
+o	Wie bei Verkaufsunterstützung
+
+-	Bezahl.de verschicken
+o	#{ID}: {kundenname} – Bezahl.de verschicken (Kaufvertrag am {Datum Kaufvertrag} genehmigt)
+ Erscheint wenn bezahl.de ausgewählt ist und Kaufvertrag genehmigt wurde 
+ Verschwindet sobald Checkfeld „Bezahl.de verschickt“ angekreuzt wurde
+
+-	Rechnung stellen
+o	#{ID}: {kundenname} – Fahrzeugrechnung stellen (Kaufvertrag am {Datum Kaufvertrag} genehmigt)
+ Erscheint wenn Kaufvertrag genehmigt 
+ Verschwindet sobald Checkfeld „Fahrzeugrechnung gestellt“ angekreuzt 
+    wurde
+
+o	#{ID}: {kundenname} – Zulassungsrechnung stellen (Kaufvertrag am {Datum Kaufvertrag} genehmigt)
+ Erscheint wenn Zulassung ausgewählt und Kaufvertrag genehmigt
+ Verschwindet sobald Checkfeld „Zulassungsrechnung“ angekreuzt wurde
+
+
+-	Zahlungseingänge überwachen
+o	#{ID}: {kundenname} – Zahlung ausstehend.
+ Erscheint wenn Kaufvertrag genehmigt
+ Verschwindet sobald Checkfeld „Zahlungseingang Fahrzeug erhalten“ 
+
+o	#{ID}: {kundenname} – Zahlungseingang überfällig!
+ Erscheint wenn Datum von „bezahl.de verschickt“ länger als 5 Tage her ist
+ Verschwindet sobald Checkfeld „Zahlungseingang Fahrzeug erhalten“ 
+    angekreuzt wurde oder Auftrag storniert wurde
+
+-	MwSt. Rückerstattung
+o	#{ID}: {kundenname} – Gelangensbestätigung liegt seit {Datum Checkbox} vor.
+ Erscheint wenn Checkfeld „Gelangensbestätigung“ ausgewählt wurde
+ Verschwindet sobald Checkfeld „MwSt. Rückerstattung“ angekreuzt wurde
+
+
+Technische Abwicklung
+-	Neuigkeiten
+o	Wie bei Verkaufsunterstützung
+
+-	Fahrzeuge instand setzen
+o	#{ID}: {leitzahl} – Angeliefert am {Datum Checkbox Fahrzeug angeliefert}.
+ Erscheint wenn Checkfeld „Fahrzeug angeliefert“ ausgewählt wurde
+ Verschwindet sobald Checkfeld „Instandsetzung“ angekreuzt wurde
+
+-	Auslaufende HU/AU (< 12 Monate)
+o	#{ID}: {leitzahl} – HU/AU läuft am {Datum Monat/Jahr} aus.
+ Erscheint wenn HU weniger als 12 Monate
+ Verschwindet wenn HU mehr als 12 Monate
+
+-	Fahrzeuge im Bestand
+o	#{ID}: {leitzahl} – Angeliefert am {Datum Checkbox}.
+ Erscheint wenn Checkfeld „Fahrzeug angeliefert“ ausgewählt wurde
+ Verschwindet sobald Fahrzeug ausgeliefert wurde (erfolgte Auslieferung)
+
+
+
+
+Verkäufer
+-	Auslieferungsbereite Fahrzeuge
+o	#{ID}: {kundenname} – Fahrzeug bereit zur Auslieferung ({am Datum geplante Auslieferung})
+ Erscheint wenn Freigabe durch alle Fachbereiche gegeben wurden
+ Verschwindet sobald Fahrzeug ausgeliefert wurde (erfolgte Auslieferung)
+
+-	Verkaufsfertige Fahrzeuge
+o	#{ID}: {leitzahl} – {Marke} {Modell}
+ Erscheint wenn Freigabe durch technische Abwicklung im Einkauf erfolgt ist
+ Verschwindet sobald Kaufvertrag genehmigt wurde
+Verkaufsleiter
+-	Zu genehmigende Kaufverträge
+o	#{ID}: {kundenname} – Kaufvertrag vom {Datum}.
+ Erscheint wenn ausgefülltes Formular an Verkaufsleiter geschickt wird
+ Verschwindet sobald Kaufvertrag genehmigt wurde
+
+
+
+

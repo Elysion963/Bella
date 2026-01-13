@@ -1,0 +1,1336 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Drexl + Ziegler Interaktives Formular</title>
+  <meta name='robots' content='noindex, nofollow' />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <style>
+    body {
+      background-color: #f8f9fa;
+    }
+    .status-circle {
+      width: 55px;
+      height: 55px;
+      border-radius: 50%;
+      background-color: white;
+      border: 2px solid #ccc;
+      box-shadow: inset 0 0 2px rgba(0,0,0,0.05), 0 1px 2px rgba(0,0,0,0.1);
+      transition: background-color 0.3s ease;
+      cursor: default;
+    }
+    footer {
+      background-color: white;
+      color: darkgray;
+      padding: 8px;
+      text-align: center;
+      margin-top: 40px;
+    }
+
+
+  .ueberschrift-checkliste {
+    font-weight: 300;
+    font-size: 3.0rem;
+  }
+
+
+  .versteckt {
+    display: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    min-height: 0 !important;
+  }
+ 
+
+  .status-circle-container {
+    width: 60px; /* feste Breite für gleichmäßigen Abstand */
+    text-align: center;
+  }
+
+  
+  .status-circle-container small {
+    display: block;
+    word-wrap: break-word;
+    overflow-wrap: break-word;
+    white-space: normal;
+    font-size: 0.6rem;
+    font-weight: bold;
+  }
+
+
+
+.trennlinie {
+  width: 0;
+  border-left: 4px dashed #555;
+  height: 80px; /* oder mehr, je nach gewünschter Länge */
+  align-self: flex-start; /* statt center */
+  margin-top: 0; /* optional */
+}
+
+
+table th {
+  font-weight: normal;
+}
+
+
+.kaufvertrag-wrapper {
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  padding: 15px;
+  margin-top: 15px;
+  background-color: #f9f9f9; /* optional für leichte Hintergrundfarbe */
+}
+
+
+.kaufvertrag-wrapper:hover {
+  box-shadow: 0 0 8px rgba(0, 0, 0, 0.1);
+}
+
+
+  </style>
+</head>
+
+<body class="d-flex justify-content-center align-items-start min-vh-100 py-4">
+  <div class="container">
+    <div class="card shadow-lg p-4">
+      <div class="card-body">
+
+        <!-- Buttons und Kreise zuerst -->
+        <div class="d-flex justify-content-between align-items-start mb-4 flex-wrap">
+
+          <!-- Kreise links -->
+          <div class="d-flex flex-row gap-3 flex-wrap">
+            <div class="status-circle-container">
+              <div id="kreis1" class="status-circle"></div>
+              <small>Fahrzeug gekauft</small>
+            </div>
+
+            <div class="trennlinie"></div>
+
+            <div class="status-circle-container">
+              <div id="kreis2" class="status-circle"></div>
+              <small>Einkaufs-rechnung</small>
+            </div>
+            <div class="status-circle-container">
+              <div id="kreis3" class="status-circle"></div>
+              <small>Anlieferung</small>
+            </div>
+            <div class="status-circle-container">
+              <div id="kreis4" class="status-circle"></div>
+              <small>Instand-setzung</small>
+            </div>
+            <div class="status-circle-container">
+              <div id="kreis5" class="status-circle"></div>
+              <small>Verkaufs-bereit</small>
+            </div>
+
+            <div class="trennlinie"></div>
+
+            <div class="status-circle-container">
+              <div id="kreis6" class="status-circle"></div>
+              <small>Bestand</small>
+            </div>
+          </div>
+
+          <!-- Buttons rechts -->
+          <div class="d-flex flex-row gap-2">
+            <button type="button" id="zurück" class="btn btn-secondary" onclick="backToMainView()">Zurück</button>
+            <button type="button" id="saveButton" class="btn btn-primary" onclick="speichereDaten(); backToMainView()">Sichern und zur Übersicht</button>
+          </div>
+
+        </div>
+
+        <!-- Überschrift darunter -->
+        <h1 class="text-center mb-4 ueberschrift-checkliste">
+          Fahrzeugeinkauf Checkliste
+        </h1>
+
+
+
+
+
+        <!-- Formular -->
+        <form class="row g-3">
+        
+
+
+
+
+          <form class="row g-3">
+
+
+
+  <!-------------------------------------------------------------------------------------
+  ------------------------------------ Fahrzeugdaten ------------------------------------
+  -------------------------------------------------------------------------------------->
+
+
+  <!-- Fahrgestellnummer & Modell -->
+  <div class="col-md-12">
+    <label class="form-label"><b>Fahrzeugdaten</b></label><br>
+  </div>
+
+  <div class="col-md-6">
+  <label id="vinLabel" for="vin" class="form-label">
+    Fahrgestellnr.
+    <span id="vinWarning" style="color: red; margin-left: 10px;"></span>
+  </label>
+  <input type="text" id="vin" name="vin" class="form-control" oninput="validateVIN(false)">
+</div>
+
+  <div class="col-md-3">
+    <label id = "modelLabel" for="modelText" class="form-label">Modell</label>
+    <input type="text" id="modelText" name="model" class="form-control">
+  </div>
+
+  <div class="col-md-3">
+    <label for="antriebsart" class="form-label">Antriebsart</label>
+    <select id="antriebsart" name="antriebsart" class="form-select">
+      <option value="">Bitte wählen</option>
+      <option value="verbrenner">Verbrenner</option>
+      <option value="hybrid">Hybrid</option>
+      <option value="elektro">Elektrisch</option>
+    </select>
+  </div>
+
+
+  <div class="col-md-3">
+    <label for="ankaufArtLabel" class="form-label">Ankaufquelle</label>
+    <select id="ankaufArt" name="ankaufArt" class="form-select">
+      <option value="">Bitte wählen</option>
+      <option value="choice">Choice</option>
+      <option value="wk">W&K</option>
+      <option value="avis">AVIS</option>
+      <option value="inzahlungnahme">Inzahlungnahme</option>
+      <option value="gwAnkauf">Gebrauchtwagen Ankauf</option>
+      <option value="leasingruecklaeufer">Leasingrückläufer</option>
+    </select>
+  </div>
+
+
+  <div class="col-md-3">
+    <label class="form-label">Fahrzeugherkunft</label>
+    <select id="herkunft" name="ankaufArt" class="form-select">
+      <option value="">Bitte wählen</option>
+      <option value="Innergemeinschaftlich">Inland</option>
+      <option value="Innergemeinschaftlich">EU-Ausland</option>
+      <option value="Innergemeinschaftlich">Ausland</option>
+    </select>
+  </div>
+
+
+  <!-- Einkaufdatum -->
+  <div class="col-md-3">
+    <label for="einkaufdatumLabel" class="form-label">Einkaufdatum</label>
+    <input type="date" id="einkaufdatum" name="einkaufdatum" class="form-control">
+  </div>
+
+
+  <!-- Einkäufer des Fahrzeugs -->
+  <div class="col-md-3">
+    <label id = "einkaeuferLabel" for="standortText" class="form-label">Einkäufer</label>
+    <input type="text" id="einkaeuferText" name="standort" class="form-control">
+  </div>
+
+
+
+
+  <div class="col-md-6">
+    
+  </div>
+
+
+  <!-- HU Gültigkeit -->
+  <div class="col-md-3">
+    <label id="huLabel" for="huText" class="form-label">HU Gültigkeit</label>
+    <input type="month" id="huDate" name="huDate" class="form-control">
+  </div>
+
+  <!-- Standplatz des Fahrzeugs -->
+  <div class="col-md-3">
+    <label id = "standortLabel" for="standortText" class="form-label">Standplatz</label>
+    <input type="text" id="standortText" name="standort" class="form-control">
+  </div>
+
+  <!-- Marke -->
+  <div class="col-md-12">
+    <label class="form-label"><b>Marke</b></label><br>
+    <div class="form-check form-check-inline">
+      <input class="form-check-input" type="radio" name="marke" value="BMW">
+      <label class="form-check-label">BMW</label>
+    </div>
+    <div class="form-check form-check-inline">
+      <input class="form-check-input" type="radio" name="marke" value="MINI">
+      <label class="form-check-label">MINI</label>
+    </div>
+    <div class="form-check form-check-inline">
+      <input class="form-check-input" type="radio" name="marke" value="ORA">
+      <label class="form-check-label">ORA</label>
+    </div>
+    <div class="form-check form-check-inline">
+      <input class="form-check-input" type="radio" name="marke" value="WEY">
+      <label class="form-check-label">Wey</label>
+    </div>
+    <div class="form-check form-check-inline">
+      <input class="form-check-input" type="radio" name="marke" value="MAXUS">
+      <label class="form-check-label">Maxus</label>
+    </div>
+    <div class="form-check form-check-inline">
+      <label class="form-label">Sonstiges:</label>
+      <input type="text" name="marke" class="form-control d-inline-block" style="width: 200px;">
+    </div>
+  </div>
+
+  <!-- Fahrzeugart -->
+  <div class="col-md-12">
+    <label class="form-label"><b>Art</b></label><br>
+    <div class="form-check form-check-inline">
+      <input class="form-check-input" type="radio" name="fzgart" value="Gebrauchtwagen" id="GW">
+      <label class="form-check-label">Gebrauchtwagen</label>
+    </div>
+    <div class="form-check form-check-inline">
+      <input class="form-check-input" type="radio" name="fzgart" value="Neuwagen" id="NW">
+      <label class="form-check-label">Neuwagen</label>
+    </div>
+  </div>
+
+
+  <!-- Gutachten -->
+  <div class="col-md-12">
+    <label class="form-label"><b>Gutachten</b></label><br>
+    <div class="form-check form-check-inline">
+      <input class="form-check-input" type="radio" name="gutachten" value="gutachtenDa" id="GA">
+      <label class="form-check-label">Gutachten vorhanden</label>
+    </div>
+    <div class="form-check form-check-inline">
+      <input class="form-check-input" type="radio" name="gutachten" value="gutachtenNichtDa" id="keinGA">
+      <label class="form-check-label">Kein Gutachten vorhanden</label>
+    </div>
+  </div>
+
+
+  <!-- Durchzuführende Arbeiten -->
+  <div class="col-md-12">
+    <label id = "arbeitenHeader" class="form-label"><b>Durchzuführende Arbeiten</b></label>
+  </div>
+
+  <div class="col-md-4">
+    <select id="generalActionSelect" class="form-select">
+      <option value="" disabled selected>Wähle eine Arbeit</option>
+      <option value="Arbeit 1">Keine Arbeit</option>
+      <option value="Arbeit 2">Instandsetzen gemäß Gutachten</option>
+      <option value="Arbeit 3">Arbeit 2</option>
+      <option value="Arbeit 5">Arbeit 3</option>
+      <option value="Arbeit 7">Arbeit 4</option>
+    </select>
+  </div>
+  <div class="col-md-8">
+    <input type="text" id="generalActiontTextField" class="form-control" placeholder="Hier erscheint die gewählte Arbeit">
+  </div>
+
+
+  <!-- Sonstige Arbeiten -->
+  <div class="col-md-12">
+    <label for="sonstArbeitenText" class="form-label">Sonstige Arbeiten / Karosserieschäden instand setzen / Bemerkungen</label>
+    <textarea id="sonstArbeitenText" class="form-control" rows="3" placeholder="Hier sonstige Arbeiten / Bemerkungen eintragen"></textarea>
+  </div>
+
+
+
+
+
+
+  <!-- An Verkaufsleiter übermitteln -->
+<div id = "fahrzeugAnlegenButtonContainer" class="col-md-12 mt-3">
+  <label class="form-label"><b>Fahrzeug neu anlegen</b></label>
+  <button type="button" id="uebermittelnButton" class="btn btn-success d-flex align-items-center gap-2 px-4 py-2" onclick = "fahrzeugAnlegen()">
+      <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="white" class="bi bi-send" viewBox="0 0 16 16">
+        <path d="M15.854.146a.5.5 0 0 1 .11.54l-6 14a.5.5 0 0 1-.948-.032L7.5 10.5 1.346 8.984a.5.5 0 0 1-.032-.948l14-6a.5.5 0 0 1 .54.11ZM6.634 9.366l1.5 3.768L13.79 2.21 6.634 9.366ZM6.5 8.5 2.232 7.5l3.768 1.5L6.5 8.5Z"/>
+      </svg>
+      <span>Speichern &amp; das Fahrzeug anlegen</span>
+    </button>
+</div>
+
+
+<hr style="border: 1.5px solid rgb(84, 128, 148); margin: 20px 0;">
+
+
+  <!-- Kaufvertrag + Datum + Datei-Upload in einer Zeile -->
+<div class="kaufvertrag-wrapper">
+  <div class="row g-3">
+    <!-- Kaufvertrag -->
+    <div class="col-md-4" style="margin-top: 5px;">
+      <label class="form-label mb-1"><b>Fahrzeugstatus</b></label>
+      <div class="mt-1">
+        <div class="form-check">
+          <input type="checkbox" id="gekauftCheckbox" style="margin-top: 14px;" name="gekauftCheckbox" value="gekauftCheckbox" class="form-check-input">
+          <label for="gekauftLabel" style="margin-top: 10px;" class="form-check-label">Fahrzeug bestellt</label>
+        </div>
+
+        <div class="form-check">
+          <input type="checkbox" id="haendlerFahrzeugCheckbox" style="margin-top: 14px;" class="form-check-input">
+          <label id="haendlerFahrzeugLabel" style="margin-top: 10px;" class="form-check-label">B2B Fahrzeug</label>
+        </div>
+      </div>
+    </div>
+    
+    <!-- Datum -->
+    <div class="col-md-4" style="margin-top: 10px;">
+      <label for="gekauftDateLabel" class="form-label mb-1">Datum</label>
+      <input type="date" id="gekauftDate" name="gekauftDate" class="form-control">
+    </div>
+
+    <!-- Datei-Upload -->
+    <div class="col-md-4" style="margin-top: 10px;">
+      <label for="fileInput" class="form-label mb-1">Datei-Upload</label>
+      <input id="fileInput" type="file" accept="image/*,application/pdf" class="form-control" aria-describedby="fileHelp">
+      <div id="fileHelp" class="form-text">Erlaubt: PNG, JPG, PDF, SVG</div>
+      <div id="error" class="text-danger" aria-live="polite"></div>
+    </div>
+  </div>
+</div>
+
+
+  
+
+
+<!---------------------------------VERKAUFSUNTERSTÜTZUNG------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- -->
+
+
+
+<div class="subheader-container mt-4">
+  <hr style="border: 1.5px solid rgb(84, 128, 148); margin: 20px 0;">
+  <h2 class="mb-3">Verkaufsunterstützung</h2>
+
+  <div class="row g-3">
+
+    <!-- ZLB II (Fahrzeugbrief) im Haus -->
+    <div id = "fahrzeugbriefContainer" class="col-12 d-flex align-items-center">
+      <input type="checkbox" id="fahrzeugbriefCheckbox" name="fahrzeugbriefCheckbox" class="form-check-input me-2">
+      <label id = "fahrzeugbrief" for="fahrzeugbrief" class="form-label me-2">Fahrzeugbrief (ZLB II) im Haus und eingescannt</label>
+      <input type="date" id="fahrzeugbriefDate" name="fahrzeugbriefDate" class="form-control" style="width: 200px;">
+    </div>
+
+  </div>
+</div>
+
+
+
+
+
+<!---------------------------------FAKTURA------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- -->
+
+
+
+<div class="subheader-container mt-4">
+  <hr style="border: 1.5px solid rgb(84, 128, 148); margin: 20px 0;">
+  <h2 class="mb-3">Faktura 1</h2>
+
+  <div class="row g-3">
+
+    <!-- Einkaufsrechnung verbucht -->
+    <div class="col-12 d-flex align-items-center" id="BezahlDEContainer" style="display: none;">
+      <input type="checkbox" id="einkaufsrechnungCheckbox" name="einkaufsrechnungCheckbox" class="form-check-input me-2">
+      <label id = "einkaufsrechnungLabel" for="einkaufsrechnungLabel" class="form-label me-2">Einkaufsrechnung verbucht</label>
+      <input type="date" id="einkaufsrechnungDate" name="einkaufsrechnungDate" class="form-control" style="width: 200px;">
+    </div>
+
+
+    <!-- Fahrzeug bezahlt -->
+    <div class="col-12 d-flex align-items-center" id="fahrzeugBezahltContainer" style="display: none;">
+      <input type="checkbox" id="fahrzeugBezahltCheckbox"  class="form-check-input me-2">
+      <label id = "fahrzeugBezahltLabel" class="form-label me-2">Fahrzeug bezahlt</label>
+      <input type="date" id="fahrzeugBezahltDate" class="form-control" style="width: 200px;">
+    </div>
+
+
+
+</div>
+
+
+
+
+<!---------------------------------TECHNISCHE ABWICKLUNG---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- -->
+
+
+<div class="subheader-container mt-4">
+  <hr style="border: 1.5px solid rgb(84, 128, 148); margin: 20px 0;">
+  <h2 class="mb-3">Technische Abwicklung</h2>
+
+  <div class="row g-3">
+
+    <!-- Technische Aktion geprüft -->
+    <div class="col-12 d-flex align-items-center">
+      <input type="checkbox" id="fahrzeugAngeliefertCheckbox" name="fahrzeugAngeliefertCheckbox" class="form-check-input me-2">
+      <label for="TACheckbox" class="form-label me-2">Fahrzeug angeliefert</label>
+      <input type="date" id="fahrzeugAngeliefertDate" name="fahrzeugAngeliefertDate" class="form-control" style="width: 200px;">
+    </div>
+
+
+
+    <!-- Werkstattauftrag eröffnet -->
+    <!--
+    <div class="col-12 d-flex align-items-center">
+      <input type="checkbox" id="werkstattAuftragCheckbox" name="werkstattAuftragCheckbox" class="form-check-input me-2">
+      <label for="WACheckbox" class="form-label me-2">Werkstattauftrag eröffnet</label>
+      <input type="date" id="werkstattAuftragDate" name="werkstattAuftragDate" class="form-control" style="width: 200px;">
+    </div>
+    -->
+   
+
+    <!-- Reparatur abgeschlossen -->
+    <div class="col-12 d-flex align-items-center">
+      <input type="checkbox" id="reparaturCheckbox" name="reparaturCheckbox" class="form-check-input me-2">
+      <label for="reparaturCheckboxLabel" class="form-label me-2">Instandsetzung abgeschlossen</label>
+      <input type="date" id="reparaturDate" name="reparaturDate" class="form-control" style="width: 200px;">
+    </div>
+
+
+
+
+
+<div class="col-12">
+  <b>Durchgeführte Arbeiten:</b>
+  <table id="teileTabelle" class="table table-bordered mt-2">
+    <thead>
+      <tr>
+        <th>Arbeit</th>
+        <th>Fahrzeugteil</th>
+        <th>Bemerkung</th>
+        <th style="width: 50px;" class="text-center">
+          <button type="button"
+                  class="btn btn-outline-success btn-sm"
+                  title="Teil hinzufügen"
+                  onclick="teileZeileHinzufuegen()">
+            +
+          </button>
+        </th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>
+          <select class="form-control">
+            <option value="">Bitte wählen</option>
+            <option value="Lack">Lack</option>
+            <option value="Smart Repair">Smart Repair</option>
+          </select>
+        </td>
+        <td>
+          <select class="form-control">
+            <option value="">Bitte wählen</option>
+            <option value="Stoßstange">Stoßstange</option>
+            <option value="Seitenwand links">Seitenwand links</option>
+            <option value="Seitenwand rechts">Seitenwand rechts</option>
+            <option value="Motorhaube">Motorhaube</option>
+          </select>
+        </td>
+        <td><input type="text" class="form-control"></td>
+        <td class="text-center">
+          <button type="button" class="btn btn-outline-danger btn-sm rounded-circle" onclick="entferneZeile(this)">×</button>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+
+
+    <!-- Zur Aufbereitung und für Fotos freigeben -->
+    <div class="col-12 d-flex align-items-center">
+      <input type="checkbox" id="zurAufbereitungCheckbox" name="zurAufbereitungCheckbox" class="form-check-input me-2">
+      <label for="zurAufbereitungLabel" class="form-label me-2">Fahrzeug zur Aufbereitung und für Fotos freigegeben</label>
+      <input type="date" id="zurAufbereitungDate" name="zurAufbereitungDate" class="form-control" style="width: 200px;">
+    </div>
+
+
+    <div class="col-md-12 mt-3">
+      <div class="d-flex align-items-center gap-3 flex-wrap">
+        <button 
+          type="button" 
+          id="auslieferungButtonTechAbwicklung" 
+          class="btn btn-danger d-flex align-items-center gap-2 px-5 py-2"
+          onclick="aendereAuslieferungStatus('auslieferungButtonTechAbwicklung', 'auslieferungTextTechAbwicklung', 'fahrzeugdaten', 4)"
+        >
+          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="white" class="bi bi-truck" viewBox="0 0 16 16">
+            <path d="M0 1v11h1a2 2 0 1 0 4 0h6a2 2 0 1 0 4 0h1V4.5L13.5 1H0zm1 1h11.5L15 4.5V11h-1a2 2 0 0 0-4 0H5a2 2 0 0 0-4 0H1V2z"/>
+          </svg>
+          <span id="auslieferungTextTechAbwicklung">Nicht verkaufsbereit</span>
+        </button>
+
+        <input type="date" id="verkaufsbereitDate" name="verkaufsbereitDate" class="form-control" style="width: 200px;">
+      </div>
+    </div>
+
+  </div>
+</div>
+
+
+
+</form>
+
+
+  
+
+
+    <footer>
+      <p>© 2025 Drexl + Ziegler GmbH & Co. KG</p>
+    </footer>
+  </div>
+
+  <script>
+
+
+
+ window.onload = function() {
+
+
+
+    addActionText('generalActionSelect', 'generalActiontTextField');
+
+
+  };
+
+
+ 
+
+// Initialer Zustand beim Laden setzen
+window.addEventListener("DOMContentLoaded", () => {
+
+
+  const aktuelleFahrgestellnummer = JSON.parse(localStorage.getItem("aktuelleFahrgestellnummer"));
+
+
+  // Neues Fahrzeug anlegen
+  if (aktuelleFahrgestellnummer !== null) {
+
+    const fahrzeugdaten = JSON.parse(localStorage.getItem("fahrzeugdaten"));
+    const aktuellesFahrzeug = fahrzeugdaten.find(fzg => fzg.fahrgestellnummer === aktuelleFahrgestellnummer);
+
+    const prozessStatus = aktuellesFahrzeug.prozessStatus;
+
+    // Bestehendes Fahrzeug wird geöffnet
+    console.log("Gefundene Fahrgestellnummer:", aktuelleFahrgestellnummer);
+
+    fahrzeugdatenEinfuegen ();
+    fuelleCheckpunkte(aktuelleFahrgestellnummer);
+    setzeStatusUebersicht ();
+    
+
+    versteckeElement(['fahrzeugAnlegenButtonContainer'], true);
+
+  
+    /*
+
+    setDateOnCheckbox('gekauftCheckbox', 'gekauftDate')
+    setDateOnCheckbox('fahrzeugbriefCheckbox', 'fahrzeugbriefDate')
+    setDateOnCheckbox('einkaufsrechnungCheckbox', 'einkaufsrechnungDate')
+    setDateOnCheckbox('fahrzeugAngeliefertCheckbox', 'fahrzeugAngeliefertDate')
+    setDateOnCheckbox('werkstattAuftragCheckbox', 'werkstattAuftragDate')
+    setDateOnCheckbox('reparaturCheckbox', 'reparaturDate')
+    setDateOnCheckbox('zurAufbereitungCheckbox', 'zurAufbereitungDate')
+
+    */
+
+
+
+    // Fahrzeug noch nicht angelegt --> Prozesse noch nicht gestartet
+    if (prozessStatus [0] === 1 || prozessStatus [0] === 1 || prozessStatus [0] === 2 ) {
+
+      deaktiviereElemente(['fahrzeugbriefCheckbox', 'einkaufsrechnungCheckbox', 'fahrzeugAngeliefertCheckbox', 'reparaturCheckbox', 'zurAufbereitungCheckbox', 'auslieferungButtonTechAbwicklung'], true);
+    } else {
+
+      deaktiviereElemente(['gekauftCheckbox'], true);
+    }
+
+    if (prozessStatus [4] === 3) {
+
+      setButtonStatus ("auslieferungButtonTechAbwicklung", "auslieferungTextTechAbwicklung", prozessStatus [4]);
+
+
+    } else {
+
+      setButtonStatus ("auslieferungButtonTechAbwicklung", "auslieferungTextTechAbwicklung", prozessStatus [4]);
+    }
+
+
+
+       // Verkaufsunterstützung
+    sichereAenderungenEvent(aktuelleFahrgestellnummer, "fahrzeugEingekauft", "gekauftCheckbox", "gekauftDate");
+    sichereAenderungenEvent(aktuelleFahrgestellnummer, "zlbGescannt", "fahrzeugbriefCheckbox", "fahrzeugbriefDate");
+
+    // Faktura
+    sichereAenderungenEvent(aktuelleFahrgestellnummer, "einkaufsrechnungVerbucht", "einkaufsrechnungCheckbox", "einkaufsrechnungDate");
+
+    // Technische Abwicklung
+    sichereAenderungenEvent(aktuelleFahrgestellnummer, "fahrzeugAngeliefert", "fahrzeugAngeliefertCheckbox", "fahrzeugAngeliefertDate");
+    //sichereAenderungenEvent(aktuelleFahrgestellnummer, "werkstattauftragEroeffnet", "werkstattAuftragCheckbox", "werkstattAuftragDate");
+    sichereAenderungenEvent(aktuelleFahrgestellnummer, "reparaturAbgeschlossen", "reparaturCheckbox", "reparaturDate");
+    sichereAenderungenEvent(aktuelleFahrgestellnummer, "zurAufbereitungFreigegeben", "zurAufbereitungCheckbox", "zurAufbereitungDate");
+
+
+
+
+
+  } else {
+
+        console.log(aktuelleFahrgestellnummer);
+        deaktiviereElemente(['fahrzeugbriefCheckbox', 'einkaufsrechnungCheckbox', 'fahrzeugAngeliefertCheckbox', 'werkstattAuftragCheckbox', 'reparaturCheckbox', 'zurAufbereitungCheckbox', 'auslieferungButtonTechAbwicklung'], true);
+  }
+
+
+    addEventFahrzeugEingekauft();
+    addEventEinkaufsrechnung ();
+    addEventFahrzeugAngeliefert ();
+    addEventFahrzeugReparatur();
+
+});
+
+
+
+
+
+function addEventFahrzeugEingekauft () {
+
+  document.getElementById("gekauftCheckbox").addEventListener("change", function () {
+
+    if (this.checked) {
+
+
+      changeProzessStatus ("fahrzeugdaten", 0, 3);
+      changeProzessStatus ("fahrzeugdaten", 1, 1);
+      changeProzessStatus ("fahrzeugdaten", 2, 1);
+      changeProzessStatus ("fahrzeugdaten", 3, 1);
+      changeProzessStatus ("fahrzeugdaten", 4, 1);
+
+      deaktiviereElemente(['fahrzeugbriefCheckbox', 'einkaufsrechnungCheckbox', 'fahrzeugAngeliefertCheckbox', 'werkstattAuftragCheckbox', 'reparaturCheckbox', 'zurAufbereitungCheckbox', 'auslieferungButtonTechAbwicklung'], false);
+      deaktiviereElemente(['gekauftCheckbox'], true);
+
+      setzeStatusUebersicht ();
+    }
+
+
+
+  });
+
+
+
+}
+
+
+function addEventFahrzeugAngeliefert () {
+
+  document.getElementById("fahrzeugAngeliefertCheckbox").addEventListener("change", function () {
+
+    if (this.checked) {
+
+
+      changeProzessStatus ("fahrzeugdaten", 2, 3);
+
+
+      setzeStatusUebersicht ();
+    }
+
+
+
+  });
+
+}
+
+
+
+
+function fahrzeugAnlegen () {
+
+  VINisValid = validateVIN(true);
+
+  if (VINisValid === true) {
+
+    speichereDaten();
+
+    changeProzessStatus ("fahrzeugdaten", 0, 3);
+
+    setzeStatusUebersicht ();
+
+    document.getElementById("uebermittelnButton").textContent = "Fahrzeug angelegt!";
+
+    deaktiviereElemente(['uebermittelnButton'], true);
+
+  }
+}
+
+
+// Sobald Checkbox für Einkaufsrechnung gedrückt wird
+function addEventEinkaufsrechnung () {
+
+
+  document.getElementById("einkaufsrechnungCheckbox").addEventListener("change", function () {
+
+    if (this.checked) {
+
+      changeProzessStatus ("fahrzeugdaten", 1, 3);
+      setzeStatusUebersicht ();
+    } else {
+
+      changeProzessStatus ("fahrzeugdaten", 1, 1);
+      setzeStatusUebersicht ();
+    }
+
+
+
+  });
+}
+
+
+
+function addEventFahrzeugReparatur () {
+
+  document.getElementById("reparaturCheckbox").addEventListener("change", function () {
+
+    if (this.checked) {
+
+
+      changeProzessStatus ("fahrzeugdaten", 3, 3);
+
+
+      setzeStatusUebersicht ();
+    }
+
+
+
+  });
+
+}
+
+
+
+
+function checkFelder(IdList) {
+
+  let kaufvertragCheckbox = document.getElementById("KaufvertragCheckbox")
+
+  kaufvertragCheckbox.addEventListener("change", function() {
+
+    IdList.forEach(([labelID, inputID]) => {
+
+      let label = document.getElementById(labelID);
+      let textInput = document.getElementById(inputID);
+
+      if (kaufvertragCheckbox.checked === true && textInput.value.trim() === "") {
+
+        if (!label.textContent.includes("*")) {
+
+          label.innerHTML += ' <span style="color:red">*</span>';
+        } else {
+
+          label.innerHTML = label.innerHTML.replace(/<span style="color:red">\*<\/span>/, '').trim();
+        }
+      } else {
+
+        label.innerHTML = label.innerHTML.replace(/<span style="color:red">\*<\/span>/, '').trim();
+      }
+      
+
+    });
+  });
+
+}
+
+
+function setDateOnCheckbox(elementId, dateFieldId) {
+  const element = document.getElementById(elementId);
+  const dateField = document.getElementById(dateFieldId);
+
+  if (!element || !dateField) {
+    console.error('Element oder Datumsfeld nicht gefunden!');
+    return;
+  }
+
+  const setDate = () => {
+    const heute = new Date();
+    const yyyy = heute.getFullYear();
+    const mm = String(heute.getMonth() + 1).padStart(2, '0');
+    const dd = String(heute.getDate()).padStart(2, '0');
+    dateField.value = `${yyyy}-${mm}-${dd}`;
+  };
+
+  const clearDate = () => {
+    dateField.value = '';
+  };
+
+  if (element.type === 'checkbox') {
+    element.addEventListener('change', () => {
+      if (element.checked) {
+        setDate();
+      } else {
+        clearDate();
+      }
+    });
+  } else {
+    element.addEventListener('click', () => {
+      setDate();
+    });
+  }
+}
+
+
+
+
+function changeColor(labelElement) {
+  labelElement.style.color = 'red';
+}
+
+
+
+
+
+
+
+// Datenspeicherung im JSON-Format
+function speichereDaten() {
+
+
+
+// Hole bestehende Daten aus dem LocalStorage
+  const fahrzeugdaten = JSON.parse(localStorage.getItem("fahrzeugdaten")) || [];
+const fahrzeugChecklisten = JSON.parse(localStorage.getItem("fahrzeugChecklisten")) || {};
+const aktuelleFahrgestellnummer = JSON.parse(localStorage.getItem("aktuelleFahrgestellnummer"));
+
+if (aktuelleFahrgestellnummer === null) {
+  const maxIndex = fahrzeugdaten.length > 0
+    ? Math.max(...fahrzeugdaten.map(fzg => fzg.index || 0))
+    : 0;
+
+  const neuerIndex = maxIndex + 1;
+
+  const neuesFahrzeug = {
+    index: neuerIndex,
+    fahrgestellnummer: document.getElementById("vin").value,
+    modell: document.getElementById("modelText").value,
+    antrieb: document.getElementById("antriebsart").value,
+    standort: document.getElementById("standortText").value,
+    prozessStatus: [1, 0, 0, 0, 0, 0],
+    marke: document.querySelector('input[name="marke"]:checked')?.value || null,
+    huDauer: document.getElementById('huDate').value,
+    gwWagen: document.querySelector('input[name="fzgart"]:checked')?.value || null,
+    generelleArbeiten: document.getElementById("generalActiontTextField").value,
+  };
+
+  const neueCheckpunkte = {
+    fahrgestellnummer: neuesFahrzeug.fahrgestellnummer,
+    checkpunkte: [
+      { aufgabe: "fahrzeugAnlegen", erledigt: false, datum: null, bearbeiter: null },
+      { aufgabe: "fahrzeugEingekauft", erledigt: false, datum: null, bearbeiter: null },
+      { aufgabe: "zlbGescannt", erledigt: false, datum: null, bearbeiter: null },
+      { aufgabe: "einkaufsrechnungVerbucht", erledigt: false, datum: null, bearbeiter: null },
+      { aufgabe: "fahrzeugAngeliefert", erledigt: false, datum: null, bearbeiter: null },
+      { aufgabe: "werkstattauftragEroeffnet", erledigt: false, datum: null, bearbeiter: null },
+      { aufgabe: "reparaturAbgeschlossen", erledigt: false, datum: null, bearbeiter: null },
+      { aufgabe: "zurAufbereitungFreigegeben", erledigt: false, datum: null, bearbeiter: null }
+    ]
+  };
+
+  fahrzeugChecklisten[neuesFahrzeug.fahrgestellnummer] = neueCheckpunkte;
+
+  fahrzeugdaten.push(neuesFahrzeug);
+  localStorage.setItem("fahrzeugdaten", JSON.stringify(fahrzeugdaten));
+  localStorage.setItem("aktuelleFahrgestellnummer", JSON.stringify(neuesFahrzeug.fahrgestellnummer));
+  localStorage.setItem("fahrzeugChecklisten", JSON.stringify(fahrzeugChecklisten));
+
+  console.log("Gefundene Fahrgestellnummer:", fahrzeugdaten);
+
+
+  } else {
+
+
+  }
+}
+
+
+// Checkoxen, Datum der letzten Änderung und Kürzel des Bearbeiters werden automatisch beim Starten ausgefüllt
+function fuelleCheckpunkte (aktuelleFahrgestellnummer) {
+
+  const gespeicherteChecklisten = JSON.parse(localStorage.getItem("fahrzeugChecklisten"));
+  const checkpunkte = gespeicherteChecklisten[aktuelleFahrgestellnummer]?.checkpunkte;
+
+  // Verkaufsunterstützung
+  setzeCheckpunkt(checkpunkte, "fahrzeugEingekauft", "gekauftCheckbox", "gekauftDate");
+  setzeCheckpunkt(checkpunkte, "zlbGescannt", "fahrzeugbriefCheckbox", "fahrzeugbriefDate");
+
+  // Faktura
+  setzeCheckpunkt(checkpunkte, "einkaufsrechnungVerbucht", "einkaufsrechnungCheckbox", "einkaufsrechnungDate");
+
+  // Technische Abwicklung
+  setzeCheckpunkt(checkpunkte, "fahrzeugAngeliefert", "fahrzeugAngeliefertCheckbox", "fahrzeugAngeliefertDate");
+  //setzeCheckpunkt(checkpunkte, "werkstattauftragEroeffnet", "werkstattAuftragCheckbox", "werkstattAuftragDate");
+  setzeCheckpunkt(checkpunkte, "reparaturAbgeschlossen", "reparaturCheckbox", "reparaturDate");
+  setzeCheckpunkt(checkpunkte, "zurAufbereitungFreigegeben", "zurAufbereitungCheckbox", "zurAufbereitungDate");
+
+}
+
+
+// Änderungen an der Checkbox werden direkt gespeichert
+function sichereAenderungenEvent (checklisteID, checkpunktAufgabe, checkboxID, dateElementID) {
+
+
+  document.getElementById(checkboxID).addEventListener("change", () => {
+  
+    // Hole die aktuelle Checklisten-Daten aus dem LocalStorage
+    const gespeicherteChecklisten = JSON.parse(localStorage.getItem("fahrzeugChecklisten"));
+
+    const checkbox = document.getElementById(checkboxID);
+    const dateElement = document.getElementById(dateElementID);
+
+    // Finde die passende Checkliste anhand der ID
+    const checkliste = gespeicherteChecklisten[checklisteID];
+    if (!checkliste) {
+      console.warn(`Checkliste mit ID ${checklisteID} nicht gefunden.`);
+      return;
+    }
+
+    // Finde den passenden Checkpunkt
+    const checkpunkt = checkliste.checkpunkte.find(cp => cp.aufgabe === checkpunktAufgabe);
+    if (!checkpunkt) {
+      console.warn(`Checkpunkt "${checkpunktAufgabe}" nicht gefunden.`);
+      return;
+    }
+
+    // Aktualisiere die Werte
+    checkpunkt.erledigt = checkbox.checked;
+    checkpunkt.datum = dateElement.value || null;
+    //checkpunkt.bearbeiter = "js"; // Optional: dynamisch setzen, z. B. aus Session
+
+    // Speichere die aktualisierten Daten zurück in den LocalStorage
+    localStorage.setItem("fahrzeugChecklisten", JSON.stringify(gespeicherteChecklisten));
+  });
+
+}
+
+
+// Beim Öffnen eines Auftrags werden automatisch alle Fahrzeugdaten eingetragen
+function fahrzeugdatenEinfuegen () {
+
+  const fahrgestellnummer = JSON.parse(localStorage.getItem("aktuelleFahrgestellnummer"));
+  const fahrzeugdaten = JSON.parse(localStorage.getItem("fahrzeugdaten"));
+
+  if (!fahrgestellnummer || !fahrzeugdaten) return;
+
+  // Fahrzeug anhand der Fahrgestellnummer finden
+  const fahrzeug = fahrzeugdaten.find(f => f.fahrgestellnummer === fahrgestellnummer);
+
+  if (!fahrzeug) return;
+
+
+  // Daten in die Formularfelder eintragen
+  document.getElementById('vin').value = fahrzeug.fahrgestellnummer || '';
+  document.getElementById('modelText').value = fahrzeug.modell || '';
+  //document.getElementById('antriebsart').value = fahrzeug.antrieb || '';
+  document.getElementById('standortText').value = fahrzeug.standort || '';
+  document.getElementById('huDate').value = fahrzeug.huDauer || '';
+  //document.getElementById('generalActiontTextField').value = fahrzeug.generelleArbeiten || '';
+  document.getElementById('einkaufdatum').value = fahrzeug.einkaufdatum || '';
+  document.getElementById('antriebsart').value = fahrzeug.antrieb || '';
+  document.getElementById('ankaufArt').value = fahrzeug.ankunftArt || '';
+
+  if (fahrzeug.marke) {
+        const radio = document.querySelector(`input[name="marke"][value="${fahrzeug.marke}"]`);
+         if (radio) {
+         radio.checked = true;
+        }
+      }
+
+
+      if (fahrzeug.gwWagen) {
+        const radio = document.querySelector(`input[name="fzgart"][value="${fahrzeug.gwWagen}"]`);
+         if (radio) {
+         radio.checked = true;
+        }
+      }
+}
+
+
+
+function setzeCheckpunkt(checkliste, aufgabe, checkboxId, dateId) {
+  const punkt = checkliste.find(p => p.aufgabe === aufgabe);
+  if (!punkt) return;
+
+  document.getElementById(checkboxId).checked = punkt.erledigt;
+  document.getElementById(dateId).value = punkt.datum || "";
+  // document.getElementById(bearbeiterId).value = punkt.bearbeiter || "";
+
+}
+
+
+
+// Öffnet Übersichtsfenster mit allen Aufträgen
+function backToMainView () {
+
+  window.open (
+
+    "Übersicht.html",
+    "Übersicht",
+    );
+
+  window.close();
+
+}
+
+
+
+
+
+// Versteckt Elemente (display & class .versteckt)
+function versteckeElement(elementIDs, versteckt) {
+  const ids = Array.isArray(elementIDs) ? elementIDs : [elementIDs];
+
+  ids.forEach(id => {
+    const element = document.getElementById(id);
+    if (element) {
+      element.style.display = versteckt ? "none" : "flex";
+      element.classList.toggle("versteckt", versteckt);
+    }
+  });
+}
+
+
+
+
+// Ändere Prozess
+function changeProzessStatus (datensatzID, prozessStatusIndex, prozessWert) {
+
+  const aktuelleFahrgestellnummer = JSON.parse(localStorage.getItem("aktuelleFahrgestellnummer"));
+  let datensatz = JSON.parse(localStorage.getItem("fahrzeugdaten"));
+
+  if (!datensatz || !aktuelleFahrgestellnummer) {
+    console.error("Fahrzeugdaten oder Fahrgestellnummer fehlen.");
+    return;
+  }
+
+  // Finde das Fahrzeug mit passender Fahrgestellnummer
+  const fahrzeug = datensatz.find(fzg => fzg.fahrgestellnummer === aktuelleFahrgestellnummer);
+
+  if (!fahrzeug || !Array.isArray(fahrzeug.prozessStatus)) {
+    console.error("Fahrzeug nicht gefunden oder Prozessstatus ungültig.");
+    return;
+  }
+
+  // Ändere den gewünschten Status
+  fahrzeug.prozessStatus[prozessStatusIndex] = prozessWert;
+
+  // Speichere die aktualisierten Daten zurück
+  localStorage.setItem(datensatzID, JSON.stringify(datensatz));
+}
+
+
+
+
+
+
+// Elemente werden angezeigt, können aber nicht mehr geändert werden
+function deaktiviereElemente(ids, deaktiviert = true) {
+  const idListe = Array.isArray(ids) ? ids : [ids];
+
+  idListe.forEach(id => {
+    const element = document.getElementById(id);
+    if (element) {
+      if (deaktiviert === true) {
+
+        // Elemente deaktivieren
+        element.disabled = true;
+        element.classList.add("deaktiviert");
+    } else if (deaktiviert === false) {
+
+        // Elemente aktivieren
+        element.disabled = false;
+        element.classList.remove("deaktiviert");
+    }
+
+    }
+  });
+}
+
+
+
+
+function addActionText (dropdownID, textFieldID) {
+
+    const selectElement = document.getElementById(dropdownID);
+    const textField = document.getElementById(textFieldID);
+
+    selectElement.addEventListener('change', function() {
+      // Den ausgewählten Text in das Textfeld einfügen
+      if (textField.value === "") {
+        textField.value = selectElement.options[selectElement.selectedIndex].text;
+      } else {
+        textField.value += ", " + selectElement.options[selectElement.selectedIndex].text;
+      }
+    });
+  }
+
+
+
+
+  // Färbt Statuskreise gemäß des aktuellen Prozessstatus ein
+function setzeStatusUebersicht() {
+  const fahrzeugdaten = JSON.parse(localStorage.getItem("fahrzeugdaten"));
+  const aktuelleFahrgestellnummer = JSON.parse(localStorage.getItem("aktuelleFahrgestellnummer"));
+
+  if (!fahrzeugdaten || !aktuelleFahrgestellnummer) return;
+
+  // Finde das Fahrzeug mit passender Fahrgestellnummer
+  const auftrag = fahrzeugdaten.find(fzg => fzg.fahrgestellnummer === aktuelleFahrgestellnummer);
+
+  if (!auftrag || !Array.isArray(auftrag.prozessStatus)) return;
+
+  const statusFarben = {
+    0: "white",
+    1: "red",
+    2: "yellow",
+    3: "green"
+  };
+
+  const kreisIds = ["kreis1", "kreis2", "kreis3", "kreis4", "kreis5", "kreis6"];
+
+  // Ignoriere ersten und letzten Statuseintrag
+  const relevanteStatus = auftrag.prozessStatus;
+
+  relevanteStatus.forEach((status, index) => {
+    const kreisId = kreisIds[index];
+    const kreisElement = document.getElementById(kreisId);
+    if (kreisElement) {
+      kreisElement.style.backgroundColor = statusFarben[status] || "white";
+
+    }
+  });
+}
+
+
+
+// Setze Button auf verkaufsfertig (grün) oder nicht verkaufsfertig (rot)
+function setButtonStatus (buttonID, textID, aktuellerProzessStatus) {
+
+  const button = document.getElementById(buttonID);
+  const text = document.getElementById(textID);
+
+
+  if (aktuellerProzessStatus === 3) {
+    button.classList.remove("btn-danger");
+    button.classList.add("btn-success");
+    text.textContent = "Verkaufsfertig";
+  } else {
+    button.classList.remove("btn-success");
+    button.classList.add("btn-danger");
+    text.textContent = "Nicht verkaufsfertig";
+  }
+
+
+}
+
+
+
+function aendereAuslieferungStatus(buttonID, textID, datensatzID, prozessStatusIndex) {
+
+
+  const aktuelleFahrgestellnummer = JSON.parse(localStorage.getItem("aktuelleFahrgestellnummer"));
+
+
+  // Neues Fahrzeug anlegen
+  if (aktuelleFahrgestellnummer !== null) {
+
+    const fahrzeugdaten = JSON.parse(localStorage.getItem("fahrzeugdaten"));
+    const aktuellesFahrzeug = fahrzeugdaten.find(fzg => fzg.fahrgestellnummer === aktuelleFahrgestellnummer);
+
+    const prozessStatus = aktuellesFahrzeug.prozessStatus;
+
+    if (prozessStatus [prozessStatusIndex] === 0 || prozessStatus [prozessStatusIndex] === 1 || prozessStatus [prozessStatusIndex] === 2) {
+
+    changeProzessStatus (datensatzID, prozessStatusIndex, 3);
+
+    setzeStatusUebersicht ();
+
+    setButtonStatus (buttonID, textID, 3);
+
+  } else if (prozessStatus [prozessStatusIndex] === 3) {
+
+    changeProzessStatus (datensatzID, prozessStatusIndex, 1);
+
+    setzeStatusUebersicht ();
+
+    setButtonStatus (buttonID, textID, 1);
+
+  }
+
+  }
+}
+
+
+
+
+
+function validateVIN(saveData = false) {
+  const vinInput = document.getElementById("vin");
+  const warning = document.getElementById("vinWarning");
+  const vin = vinInput.value;
+
+  let validVIN = true;
+
+  if (vin.length === 17) {
+    warning.textContent = "";
+    vinInput.classList.remove("is-invalid");
+    vinInput.classList.add("is-valid");
+  } else {
+    if (saveData === true) {
+       warning.textContent = "Fahrgestellnummer muss genau 17 Zeichen lang sein.";
+  }
+    vinInput.classList.remove("is-valid");
+    vinInput.classList.add("is-invalid");
+
+    validVIN = false;
+  }
+
+  return validVIN;
+}
+
+
+
+ function teileZeileHinzufuegen() {
+    const tabelle = document.getElementById("teileTabelle").getElementsByTagName("tbody")[0];
+    const neueZeile = document.createElement("tr");
+
+    neueZeile.innerHTML = `
+      <td>
+          <select class="form-control">
+            <option value="">Bitte wählen</option>
+            <option value="Lack">Lack</option>
+            <option value="Smart Repair">Smart Repair</option>
+          </select>
+        </td>
+        <td>
+          <select class="form-control">
+            <option value="">Bitte wählen</option>
+            <option value="Stoßstange">Stoßstange</option>
+            <option value="Seitenwand links">Seitenwand links</option>
+            <option value="Seitenwand rechts">Seitenwand rechts</option>
+            <option value="Motorhaube">Motorhaube</option>
+          </select>
+        </td>
+        <td><input type="text" class="form-control"></td>
+      <td class="text-center">
+        <button type="button" class="btn btn-outline-danger btn-sm rounded-circle" onclick="entferneZeile(this)">×</button>
+      </td>
+    `;
+
+    tabelle.appendChild(neueZeile);
+  }
+
+  function entferneZeile(button) {
+    const zeile = button.closest("tr");
+    zeile.remove();
+  }
+
+
+
+  </script>
+</body>
+</html>
